@@ -1,0 +1,22 @@
+# Watches the backend image in the private Aliyun registry and redeploys it when `latest` changes.
+# Put the registry credentials in a .env file next to this compose file (no `docker login` needed):
+#   ACR_USERNAME=阿里云账号全名
+#   ACR_PASSWORD=镜像仓库固定密码
+# Start:
+#   sudo docker compose -f docker-compose.watchtower.yml up -d
+services:
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      TZ: Asia/Shanghai
+      REPO_USER: ${ACR_USERNAME:?请在 .env 中设置 ACR_USERNAME}
+      REPO_PASS: ${ACR_PASSWORD:?请在 .env 中设置 ACR_PASSWORD}
+      WATCHTOWER_POLL_INTERVAL: 3600
+      WATCHTOWER_CLEANUP: "true"
+      DOCKER_API_VERSION: "1.44"
+    command:
+      - family_finance_server
+    restart: unless-stopped
