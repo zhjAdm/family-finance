@@ -1,4 +1,4 @@
-const { requireLogin, exportFile } = require('../../lib/api');
+const { exportFile } = require('../../lib/api');
 
 Page({
   data: {
@@ -8,6 +8,5 @@ Page({
       { file: 'asset-types.csv', title: '资产类型', icon: 'collection', tone: 'type' },
     ],
   },
-  onShow() { requireLogin(); },
   exportCsv(e) { exportFile(e.currentTarget.dataset.file); },
 });

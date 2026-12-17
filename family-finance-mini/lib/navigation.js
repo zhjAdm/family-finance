@@ -6,9 +6,4 @@ const tabs = [
   { name: 'settings', label: '配置', icon: 'setting' },
 ];
 
-function selectTab(page, selected) {
-  const bar = page.getTabBar && page.getTabBar();
-  if (bar) bar.setData({ selected });
-}
-
-module.exports = { tabs, selectTab };
+module.exports = { tabs };

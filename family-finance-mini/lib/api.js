@@ -1,4 +1,6 @@
-const base = 'https://bwg.zhjadm.top/mini-api';
+const { requestDemo } = require('./demo');
+
+const base = 'https://finance.zhjadm.top';
 const storageKey = 'family-finance-session';
 const loginPage = '/pages/login/index';
 let redirecting = false;
@@ -7,22 +9,31 @@ function token() {
   return wx.getStorageSync(storageKey);
 }
 
-function requireLogin() {
-  if (token()) return true;
+function openLogin() {
   if (!redirecting) {
     redirecting = true;
     wx.reLaunch({ url: loginPage, complete: () => { redirecting = false; } });
   }
-  return false;
 }
 
 function logout() {
   wx.removeStorageSync(storageKey);
-  requireLogin();
+  wx.reLaunch({ url: '/pages/home/index' });
+}
+
+function handleUnauthorized(session) {
+  if (token() !== session) return;
+  if (session) logout();
+  else openLogin();
 }
 
 function request(path, method = 'GET', data) {
   const session = token();
+  if (!session) return Promise.resolve().then(() => requestDemo(path, method, data));
+  return requestRemote(path, method, data, session);
+}
+
+function requestRemote(path, method, data, session) {
   return new Promise((resolve, reject) => {
     wx.request({
       url: base + path, method, data, timeout: 15000,
@@ -32,7 +43,7 @@ function request(path, method = 'GET', data) {
           resolve(body.data);
           return;
         }
-        if (statusCode === 401 && (path !== '/session' || method !== 'POST') && token() === session) logout();
+        if (statusCode === 401 && (path !== '/session' || method !== 'POST')) handleUnauthorized(session);
         reject(Object.assign(new Error((body && body.message) || '请求失败'), { data: body && body.data }));
       },
       fail() { reject(new Error('无法连接家庭财务服务')); },
@@ -40,25 +51,26 @@ function request(path, method = 'GET', data) {
   });
 }
 
-async function login(inviteCode) {
+async function login() {
   const code = await new Promise((resolve, reject) => {
     wx.login({
       success: result => result.code ? resolve(result.code) : reject(new Error('微信登录失败')),
       fail: () => reject(new Error('微信登录失败')),
     });
   });
-  const data = inviteCode ? { code, inviteCode } : { code };
-  const { token: session } = await request('/session', 'POST', data);
+  const { token: session, demo } = await requestRemote('/session', 'POST', { code });
+  if (demo) throw new Error('已提交加入申请，请等待家庭成员管理者批准');
   wx.setStorageSync(storageKey, session);
 }
 
 function exportFile(name) {
   const session = token();
+  if (!session) return toast('请登录家庭账本后导出');
   wx.downloadFile({
     url: base + '/export/' + name,
-    header: { Authorization: 'Bearer ' + session },
+    header: session ? { Authorization: 'Bearer ' + session } : {},
     success(result) {
-      if (result.statusCode === 401 && token() === session) return logout();
+      if (result.statusCode === 401) return handleUnauthorized(session);
       if (result.statusCode !== 200) return toast('导出失败');
       if (!wx.shareFileMessage) return toast('请更新微信后再导出');
       wx.shareFileMessage({ filePath: result.tempFilePath, fileName: name });
@@ -77,4 +89,4 @@ function confirm(content) {
   }));
 }
 
-module.exports = { request, requireLogin, login, logout, exportFile, toast, confirm };
+module.exports = { request, isLoggedIn: () => Boolean(token()), login, logout, exportFile, toast, confirm };

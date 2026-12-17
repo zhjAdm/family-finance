@@ -93,11 +93,11 @@ npm install
 npm run dev                 # 启动前端，默认端口 5173
 ```
 
-访问 `http://localhost:5173` 即可使用。前端开发服务器已配置 API 代理，`/api` 请求会自动转发到 `http://localhost:3000`。
+访问 `http://localhost:5173` 可预览前端。需要操作真实账本时，通过下文的 Docker 部署入口完成网页版登录。
 
 ## Docker 部署（NAS）
 
-一键部署全部服务：
+在 Compose 的私有 `.env` 中设置 `WEB_API_PROXY_SECRET`（可用 `openssl rand -hex 32` 生成），并确保 `./data/htpasswd` 是网页版的登录密码文件。启动服务：
 
 ```bash
 docker compose up -d --build

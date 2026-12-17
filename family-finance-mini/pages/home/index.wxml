@@ -1,0 +1,11 @@
+<block wx:for="{{tabs}}" wx:key="name">
+  <scroll-view wx:if="{{mounted[item.name]}}" class="tab-panel {{selected === item.name ? 'tab-panel-active' : ''}}"
+    hidden="{{selected !== item.name}}" scroll-y="{{true}}" data-name="{{item.name}}"
+    refresher-enabled="{{item.name !== 'settings'}}" refresher-triggered="{{refreshing[item.name] || false}}"
+    refresher-background="#f8f2ea" bindrefresherrefresh="pullRefresh" bindscrolltolower="reachBottom">
+    <dashboard-tab wx:if="{{item.name === 'dashboard'}}" id="tab-{{item.name}}" active="{{selected === item.name}}" bindselect="selectTab" />
+    <settings-tab wx:elif="{{item.name === 'settings'}}" id="tab-{{item.name}}" />
+    <record-tab wx:else id="tab-{{item.name}}" type="{{item.name}}" />
+  </scroll-view>
+</block>
+<bottom-nav wx:if="{{mounted.dashboard}}" selected="{{selected}}" bindselect="selectTab" />

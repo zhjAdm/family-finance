@@ -2,7 +2,11 @@
 
 小程序与网页版共用现有 Express API 和 PostgreSQL。现有公网 Caddy、frps 和飞牛 frpc 继续转发 HTTPS 请求。Nginx 将 `/mini-api/` 转发到 Express，由 Express 校验微信会话。所有获准登录的微信账号共用同一份数据与操作权限。
 
+未登录时默认进入本地演示账本。示例数据和修改存放在小程序本地存储，演示请求由前端处理。可以在「配置中心」选择「微信登录家庭账本」申请访问真实账本。
+
 ## 部署与首次绑定
+
+同时部署网页版时，在 Compose 的私有 `.env` 中设置 `WEB_API_PROXY_SECRET`，可用 `openssl rand -hex 32` 生成。Compose 会把同一密钥传给 Nginx 和 Express。Nginx 在通过 Basic Auth 后代理 `/api/` 请求，小程序的 `/mini-api/` 使用微信会话。
 
 1. 在微信公众平台取得小程序 AppID 和 AppSecret。将 `https://bwg.zhjadm.top` 加入 `request` 和 `downloadFile` 合法域名。金价设置、记录写入和 CSV 导出都通过同一个 HTTPS 域名。
 2. 在飞牛部署目录的私有 `.env` 中设置以下变量。会话密钥可用 `openssl rand -hex 32` 生成。
@@ -15,11 +19,11 @@
    WECHAT_ALLOWED_OPENIDS=
    ```
 
-3. 部署支持家庭邀请的后端镜像（`1.0.6`）和支持 `/mini-api/` 转发的 Nginx 镜像（`1.0.5` 或更新），并把 `WECHAT_OWNER_OPENID` 传入后端容器。后端启动时会执行数据库迁移。未携带会话访问 `/mini-api/dashboard` 应返回 JSON 格式的 HTTP 401。
+3. 部署支持成员批准的后端镜像和支持 `/mini-api/` 转发的 Nginx 镜像（`1.0.5` 或更新），并把 `WECHAT_OWNER_OPENID` 传入后端容器。后端启动时会执行数据库迁移。未携带会话访问 `/mini-api/dashboard` 应返回 JSON 格式的 HTTP 401。
 4. 用微信开发者工具导入本目录，在项目详情中确认 AppID 与飞牛的 `WECHAT_APP_ID` 一致。AppSecret 和会话密钥只放服务端。
-5. 如果你还没有自己的绑定编号，先留空 `WECHAT_OWNER_OPENID`，用自己的微信点「微信登录」，然后点「复制绑定编号」。把编号填入服务端 `WECHAT_OWNER_OPENID` 并重新部署后端。你再次登录后，就能打开「配置 → 家庭成员」。
-6. 在「家庭成员」生成并复制临时邀请码。家人点「微信登录」后填入邀请码，再点「加入家庭」。邀请码有效期 24 小时，每个码可供一个新成员加入。也可以在同一个页面粘贴家人的绑定编号手动添加。
-7. 页面添加的成员保存在数据库里，新增和移除即时生效。移除后旧会话会被拒绝。已有的 `WECHAT_ALLOWED_OPENIDS` 会继续生效，这些成员仍由部署配置管理。所有获准账号共享同一份账本，家庭成员管理入口仅向 `WECHAT_OWNER_OPENID` 对应的账号开放。
+5. 如果你还没有自己的绑定编号，先留空 `WECHAT_OWNER_OPENID`，用自己的微信点「微信登录」，页面会提示等待批准。此时到数据库表 `wechat_family_member` 中找到刚产生的 `openid`，把它填入服务端 `WECHAT_OWNER_OPENID` 并重新部署后端。你再次登录后，就能打开「配置 → 家庭成员」。
+6. 家人用微信点「微信登录」后，会出现在「家庭成员 → 待批准」中。批准后家人再次点「微信登录」即可访问家庭账本。
+7. 页面批准的成员保存在数据库里，批准和移除即时生效。移除后旧会话会被拒绝。已有的 `WECHAT_ALLOWED_OPENIDS` 会继续生效，这些成员仍由部署配置管理。所有获准账号共享同一份账本，家庭成员管理入口仅向 `WECHAT_OWNER_OPENID` 对应的账号开放。
 
 ## 验收与停用网页
 

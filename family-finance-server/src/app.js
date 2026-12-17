@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
+const { timingSafeEqual } = require('node:crypto');
 const errorHandler = require('./middleware/errorHandler');
 const { login, requireSession } = require('./wechat-auth');
 
@@ -15,7 +16,7 @@ const exportRoutes = require('./routes/export.routes');
 const goldRoutes = require('./routes/gold.routes');
 const configRoutes = require('./routes/config.routes');
 const wechatFamilyRoutes = require('./routes/wechat-family.routes');
-const { success } = require('./utils/response');
+const { success, error } = require('./utils/response');
 
 const app = express();
 
@@ -41,7 +42,14 @@ app.get('/mini-api/session', (req, res) => {
 });
 app.use('/mini-api/family', wechatFamilyRoutes);
 app.use('/mini-api', financeApi);
-app.use('/api', financeApi);
+app.use('/api', (req, res, next) => {
+  const secret = Buffer.from(process.env.WEB_API_PROXY_SECRET || '');
+  const supplied = Buffer.from(req.get('X-Finance-Proxy-Secret') || '');
+  if (secret.length >= 32 && secret.length === supplied.length && timingSafeEqual(secret, supplied)) {
+    return next();
+  }
+  return res.status(401).json(error('请先登录网页版', 401));
+}, financeApi);
 
 // 健康检查
 app.get('/health', (_req, res) => {

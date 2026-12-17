@@ -1,0 +1,11 @@
+.tab-panel { height: 100vh; background: #f8f2ea; }
+.tab-panel-active { animation: tab-content-enter 160ms ease-out; }
+
+@keyframes tab-content-enter {
+  from { transform: translateY(4px); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-panel-active { animation: none; }
+}

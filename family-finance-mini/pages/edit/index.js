@@ -1,4 +1,4 @@
-const { request, requireLogin, toast, confirm } = require('../../lib/api');
+const { request, toast, confirm } = require('../../lib/api');
 const { resources, money } = require('../../lib/resources');
 
 Page({
@@ -12,7 +12,6 @@ Page({
     this.load();
   },
   async load() {
-    if (!requireLogin()) return;
     this.setData({ error: '', ready: false });
     try {
       const sources = [...new Set(this.resource.fields.map(field => field.source).filter(source => typeof source === 'string'))];
@@ -54,6 +53,11 @@ Page({
   input(e) {
     this.values[e.currentTarget.dataset.key] = e.detail.value;
     if (this.type === 'golds') this.updateGoldPrice();
+  },
+  toggleSwitch(e) {
+    const { key } = e.currentTarget.dataset;
+    this.values[key] = !this.values[key];
+    this.renderFields();
   },
   updateGoldPrice() {
     const { weightGrams, purchaseAmount } = this.values;

@@ -2,21 +2,17 @@
   <view wx:if="{{error}}" class="error">{{error}} <text wx:if="{{!ready}}" bindtap="load">重试</text></view>
   <block wx:if="{{ready}}">
     <view class="card">
-      <text class="title">邀请家人</text>
-      <view class="muted">邀请码 24 小时内有效，只能使用一次。</view>
-      <view class="actions">
-        <button size="mini" class="primary" bindtap="generate" disabled="{{busy}}">生成临时邀请码</button>
-        <button wx:if="{{invitation}}" size="mini" bindtap="copyInvite">复制邀请码</button>
+      <text class="title">待批准</text>
+      <view class="muted">家人用微信登录后会出现在这里，批准后才能使用。</view>
+      <view wx:if="{{!pending.length}}" class="muted">暂无新的申请</view>
+      <view class="row" wx:for="{{pending}}" wx:key="id">
+        <view class="member-info">
+          <text class="member-openid" selectable="{{true}}">{{item.openid}}</text>
+          <text class="muted">{{item.requestedAt}} 申请</text>
+        </view>
+        <button size="mini" class="primary" data-id="{{item.id}}" bindtap="approve" disabled="{{busy}}">批准</button>
+        <button size="mini" class="link danger" data-id="{{item.id}}" bindtap="reject" disabled="{{busy}}">拒绝</button>
       </view>
-      <view wx:if="{{invitation}}">
-        <text class="title" selectable="{{true}}">{{invitation.code}}</text>
-        <text class="muted">有效期至 {{invitation.expiresAt}}</text>
-      </view>
-    </view>
-    <view class="card">
-      <text class="title">手动添加</text>
-      <view class="field"><input value="{{openid}}" bindinput="inputOpenid" maxlength="128" placeholder="粘贴家人发来的绑定编号" /></view>
-      <button size="mini" bindtap="addMember" disabled="{{busy}}">添加成员</button>
     </view>
     <view class="card">
       <text class="title">已加入成员</text>

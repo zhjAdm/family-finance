@@ -256,17 +256,21 @@ router.get('/dashboard', async (req, res, next) => {
           include: { owner: true },
         })
       : [];
-    const accountNameMap = {};
+    const accountDetails = new Map();
     trendAccounts.forEach((a) => {
       const ownerName = a.owner?.displayName || a.owner?.name || '';
-      accountNameMap[a.id.toString()] = ownerName ? `${ownerName} - ${a.name}` : a.name;
+      accountDetails.set(a.id.toString(), {
+        name: ownerName ? `${ownerName} - ${a.name}` : a.name,
+        ownerId: a.ownerId.toString(),
+        ownerName,
+      });
     });
     const accountTrend = {
       dates: months.map((m) => `${m}-01`),
       accounts: trendAccountIds
         .map((id) => ({
           id,
-          name: accountNameMap[id] || '未知',
+          ...(accountDetails.get(id) || { name: '未知' }),
           data: months.map((m) => (accountByMonth[m] && accountByMonth[m][id]) || 0),
         }))
         .filter((acc) => acc.data.some((v) => v !== 0)),

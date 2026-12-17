@@ -22,6 +22,7 @@ services:
       WECHAT_SESSION_SECRET: ${WECHAT_SESSION_SECRET:-}
       WECHAT_OWNER_OPENID: ${WECHAT_OWNER_OPENID:-}
       WECHAT_ALLOWED_OPENIDS: ${WECHAT_ALLOWED_OPENIDS:-}
+      WEB_API_PROXY_SECRET: ${WEB_API_PROXY_SECRET:-}
       DATABASE_URL: postgresql://finance:finance_password@postgres:5432/family_finance
       PORT: 3000
     ports:
@@ -34,8 +35,12 @@ services:
     build: ./family-finance-web
     image: family-finance-web:1.0.0
     container_name: family_finance_web
+    environment:
+      WEB_API_PROXY_SECRET: ${WEB_API_PROXY_SECRET:-}
     ports:
       - "8088:80"
+    volumes:
+      - ./data/htpasswd:/etc/nginx/.htpasswd:ro
     depends_on:
       - backend
     restart: unless-stopped

@@ -1,0 +1,39 @@
+const { tabs } = require('../../lib/navigation');
+
+Page({
+  data: {
+    tabs, selected: 'dashboard', mounted: {}, refreshing: {},
+  },
+  onShow() {
+    const { selected } = this.data;
+    if (this.data.mounted[selected]) this.refresh(selected);
+    else this.mountTab(selected);
+  },
+  selectTab(e) {
+    const { name } = e.detail;
+    if (name === this.data.selected || !tabs.some(tab => tab.name === name)) return;
+    this.mountTab(name);
+  },
+  mountTab(name) {
+    this.setData({ selected: name, ['mounted.' + name]: true }, () => {
+      if (name === this.data.selected) this.refresh(name);
+    });
+  },
+  refresh(name) {
+    return this.selectComponent('#tab-' + name)?.refresh();
+  },
+  async pullRefresh(e) {
+    const { name } = e.currentTarget.dataset;
+    if (this.data.refreshing[name]) return;
+    this.setData({ ['refreshing.' + name]: true });
+    try {
+      await this.refresh(name);
+    } finally {
+      this.setData({ ['refreshing.' + name]: false });
+    }
+  },
+  reachBottom(e) {
+    const { name } = e.currentTarget.dataset;
+    if (name === this.data.selected) this.selectComponent('#tab-' + name)?.onReachBottom?.();
+  },
+});

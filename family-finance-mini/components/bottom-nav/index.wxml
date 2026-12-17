@@ -1,6 +1,7 @@
 <view class="bottom-hub">
+  <view class="hub-track" aria-hidden="{{true}}"><view class="hub-thumb" style="transform: translateX({{selectedIndex * 100}}%);" /></view>
   <view class="hub-item {{selected === item.name ? 'active' : ''}}" wx:for="{{tabs}}" wx:key="name"
-    data-name="{{item.name}}" bindtap="switchTab" role="button" aria-label="{{item.label}}">
+    data-name="{{item.name}}" bindtap="selectTab" role="button" aria-label="{{item.label}}">
     <image class="hub-icon" src="/assets/icons/{{item.icon}}{{selected === item.name ? '-active' : ''}}.svg" mode="aspectFit" />
     <text>{{item.label}}</text>
   </view>

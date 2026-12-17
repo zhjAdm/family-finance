@@ -21,6 +21,7 @@ services:
       WECHAT_SESSION_SECRET: ${WECHAT_SESSION_SECRET:-}
       WECHAT_OWNER_OPENID: ${WECHAT_OWNER_OPENID:-}
       WECHAT_ALLOWED_OPENIDS: ${WECHAT_ALLOWED_OPENIDS:-}
+      WEB_API_PROXY_SECRET: ${WEB_API_PROXY_SECRET:-}
       DATABASE_URL: postgresql://finance:Qucg6UXvcNf@postgres:5432/family_finance
       PORT: 3000
     ports:
@@ -32,6 +33,8 @@ services:
   frontend:
     image: crpi-hdgsb1q7sltq08im.cn-qingdao.personal.cr.aliyuncs.com/family_finance/family-finance-web:latest
     container_name: family_finance_web
+    environment:
+      WEB_API_PROXY_SECRET: ${WEB_API_PROXY_SECRET:-}
     ports:
       - "8088:80"
     volumes:

@@ -80,7 +80,7 @@ async function requireSession(req, res, next) {
   if (!config) return res.status(503).json(error('微信登录尚未配置', 503));
   const match = /^Bearer (\S+)$/i.exec(req.get('authorization') || '');
   const claims = match && readToken(match[1], config);
-  if (!claims) return res.status(401).json(error('请重新登录', 401));
+  if (!claims || claims.demo === true) return res.status(401).json(error('请重新登录', 401));
 
   try {
     if (!config.allowed.has(claims.openid)) {

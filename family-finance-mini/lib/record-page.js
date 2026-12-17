@@ -1,7 +1,6 @@
-const { request, requireLogin, toast, confirm } = require('./api');
+const { request, toast, confirm } = require('./api');
 const { resources, money } = require('./resources');
 
-const { selectTab } = require('./navigation');
 const { parseAssetTypes } = require('./asset-csv');
 
 const pageSize = 30;
@@ -11,7 +10,7 @@ module.exports = function recordPage(tabType) {
       snapshots: false, golds: false, assetTypes: false, goldSummary: [], configOpen: false, config: '',
       mode: 'true', snapshotModes: ['最新记录', '历史快照'], modeIndex: 0 },
     onLoad(options) {
-      const type = tabType || options.type;
+      const type = options.type;
       if (!Object.prototype.hasOwnProperty.call(resources, type)) return wx.navigateBack();
       this.type = type;
       this.resource = resources[type];
@@ -22,12 +21,11 @@ module.exports = function recordPage(tabType) {
         goals: type === 'year-goals',
         assetTypes: type === 'asset-types',
       });
-      wx.setNavigationBarTitle({ title: this.resource.title });
+      if (!tabType) wx.setNavigationBarTitle({ title: this.resource.title });
     },
     onShow() {
-      if (!this.resource || !requireLogin()) return;
-      if (tabType) selectTab(this, tabType);
-      this.load();
+      if (!this.resource) return;
+      return this.load();
     },
     onPullDownRefresh() { this.load().finally(() => wx.stopPullDownRefresh()); },
     async load() {
@@ -49,7 +47,8 @@ module.exports = function recordPage(tabType) {
             tags: snapshots ? [item.snapshotDate?.slice(0, 10), item.owner?.name, item.assetType?.name].filter(Boolean) : [],
           };
         });
-        this.setData({ rows: this.rows.slice(0, pageSize), count: this.rows.length,
+        const visibleCount = Math.max(pageSize, this.data.rows.length);
+        this.setData({ rows: this.rows.slice(0, visibleCount), count: this.rows.length,
           goldSummary: gold ? [
             { name: '持有重量', value: gold.totalWeight + ' 克' },
             { name: '累计成本', value: money(gold.totalAmount) },

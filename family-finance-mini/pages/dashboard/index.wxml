@@ -1,5 +1,6 @@
 <template name="trendRange">
-  <view class="dashboard-toggle">
+  <view class="glass-toggle">
+    <view aria-hidden="{{true}}" class="glass-toggle-thumb {{trendRange === 12 ? 'glass-toggle-thumb-right' : ''}}" />
     <button size="mini" class="{{trendRange === 6 ? 'active' : ''}}" data-range="6" bindtap="changeTrendRange">近6个月</button>
     <button size="mini" class="{{trendRange === 12 ? 'active' : ''}}" data-range="12" bindtap="changeTrendRange">近12个月</button>
   </view>
@@ -8,7 +9,8 @@
 <view class="screen with-tabs">
   <text class="page-title">财务看板</text>
   <view class="header-selectors">
-    <view class="dashboard-toggle">
+    <view class="glass-toggle">
+      <view aria-hidden="{{true}}" class="glass-toggle-thumb {{isPersonal ? 'glass-toggle-thumb-right' : ''}}" />
       <button size="mini" class="{{!isPersonal ? 'active' : ''}}" data-mode="all" bindtap="switchView">所有</button>
       <button size="mini" class="{{isPersonal ? 'active' : ''}}" data-mode="personal" bindtap="switchView" disabled="{{!owners.length}}">个人</button>
     </view>
@@ -18,20 +20,20 @@
     </picker>
   </view>
   <view class="error" wx:if="{{error}}">{{error}} <text bindtap="load">重试</text></view>
-  <view class="card muted" wx:if="{{loading}}">正在加载</view>
+  <view class="card muted" wx:if="{{loading && !summary}}">正在加载</view>
   <block wx:if="{{summary}}">
-    <navigator class="card hero" url="/pages/snapshots/index" open-type="switchTab">
+    <view class="card hero" data-name="snapshots" bindtap="openTab" role="button">
       <view class="net-asset-label">资产净值</view>
       <text class="amount">{{summary.net}}</text>
       <view class="muted">年度新增</view>
       <text class="net-asset-side {{summary.increasing ? 'up' : 'down'}}">{{summary.increase}}</text>
-    </navigator>
-    <navigator wx:if="{{summary.gold.length}}" class="card gold-card" url="/pages/golds/index" open-type="switchTab">
+    </view>
+    <view wx:if="{{summary.gold.length}}" class="card gold-card" data-name="golds" bindtap="openTab" role="button">
       <text class="title">攒金概览</text>
       <view class="gold-grid">
         <view class="gold-stat" wx:for="{{summary.gold}}" wx:key="name"><text>{{item.name}}</text><text>{{item.value}}</text></view>
       </view>
-    </navigator>
+    </view>
     <view class="card"><text class="title">总资产</text><text class="metric-value">{{summary.assets}}</text></view>
     <view class="card"><text class="title">总负债</text><text class="metric-value">{{summary.debts}}</text></view>
     <view class="card">
@@ -44,17 +46,18 @@
       <text class="title">分账户月度趋势</text>
       <view class="actions">
         <template is="trendRange" data="{{trendRange: trendRange}}" />
-        <view class="dashboard-toggle">
+        <view class="glass-toggle">
+          <view aria-hidden="{{true}}" class="glass-toggle-thumb {{accountTrendView === 'table' ? 'glass-toggle-thumb-right' : ''}}" />
           <button size="mini" class="{{accountTrendView === 'chart' ? 'active' : ''}}" data-view="chart" bindtap="changeAccountView">图表</button>
           <button size="mini" class="{{accountTrendView === 'table' ? 'active' : ''}}" data-view="table" bindtap="changeAccountView">表格</button>
         </view>
       </view>
       <view wx:if="{{!accountSeries.length}}" class="muted">暂无分账户趋势数据</view>
-      <finance-chart wx:elif="{{accountTrendView === 'chart'}}" chart="{{accountChart}}" />
+      <finance-chart wx:elif="{{accountTrendView === 'chart'}}" active="{{active}}" chart="{{accountChart}}" />
       <view wx:else class="trend-table-layout">
         <view class="trend-table-fixed">
           <view class="trend-table-row"><text>账户</text></view>
-          <view class="trend-table-row" wx:for="{{accountSeries}}" wx:key="id">
+          <view class="trend-table-row {{item.subtotal ? 'trend-table-subtotal' : ''}}" wx:for="{{accountSeries}}" wx:key="id">
             <text>{{item.name}}</text>
           </view>
           <view class="trend-table-row trend-table-total"><text>合计</text></view>
@@ -65,7 +68,7 @@
               <text wx:for="{{accountDates}}" wx:key="*this">{{item}}</text>
               <text>最近两月差额</text>
             </view>
-            <view class="trend-table-row" wx:for="{{accountSeries}}" wx:key="id">
+            <view class="trend-table-row {{item.subtotal ? 'trend-table-subtotal' : ''}}" wx:for="{{accountSeries}}" wx:key="id">
               <text wx:for="{{item.cells}}" wx:for-item="cell" wx:key="date">{{cell.value}}</text>
               <text>{{item.difference}}</text>
             </view>
@@ -80,12 +83,12 @@
     <view class="card">
       <text class="title">资产趋势</text>
       <template is="trendRange" data="{{trendRange: trendRange}}" />
-      <finance-chart wx:if="{{assetChart.months.length}}" chart="{{assetChart}}" />
+      <finance-chart wx:if="{{assetChart.months.length}}" active="{{active}}" chart="{{assetChart}}" />
       <view wx:else class="muted">暂无趋势数据</view>
     </view>
     <view class="card" wx:for="{{sections}}" wx:key="title">
       <text class="title">{{item.title}}</text>
-      <finance-chart wx:if="{{item.chart.items.length}}" chart="{{item.chart}}" />
+      <finance-chart wx:if="{{item.chart.items.length}}" active="{{active}}" chart="{{item.chart}}" />
       <view wx:else class="muted">暂无数据</view>
     </view>
   </block>

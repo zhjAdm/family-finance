@@ -1,6 +1,6 @@
-const palette = ['#409EFF', '#67C23A', '#7C6FF7', '#E6A23C', '#F56C6C', '#36CFC9', '#FF85C0', '#B37FEB'];
-const axisColor = '#86909C';
-const gridColor = 'rgba(0,0,0,0.06)';
+const palette = ['#A6533D', '#4D7660', '#AB7A2E', '#806186', '#3B7580', '#B15F79', '#786251', '#626E94', '#758141', '#A76B50', '#537894', '#8F5F58'];
+const axisColor = '#74655A';
+const gridColor = '#EEE3D8';
 const currency = value => '¥' + Number(value).toFixed(2);
 const tenThousands = value => (value / 10000).toFixed(2) + '万';
 
@@ -61,8 +61,8 @@ function drawLine(ctx, width, height, chart) {
     if (!points.length) continue;
     if (item.area && points.length > 1) {
       const gradient = ctx.createLinearGradient(0, top, 0, bottom);
-      gradient.addColorStop(0, 'rgba(64,158,255,0.18)');
-      gradient.addColorStop(1, 'rgba(64,158,255,0)');
+      gradient.addColorStop(0, 'rgba(166,83,61,0.18)');
+      gradient.addColorStop(1, 'rgba(166,83,61,0)');
       ctx.fillStyle = gradient;
       ctx.beginPath();
       trace(ctx, points);
@@ -167,8 +167,8 @@ function drawBars(ctx, width, height, { items }) {
     const barHeight = Math.min(24, rowHeight * 0.65);
     if (end !== zero) {
       const gradient = ctx.createLinearGradient(Math.min(zero, end), 0, Math.max(zero, end), 0);
-      gradient.addColorStop(0, '#409EFF');
-      gradient.addColorStop(1, '#6BCBFF');
+      gradient.addColorStop(0, palette[0]);
+      gradient.addColorStop(1, '#CA886F');
       ctx.fillStyle = gradient;
       const radius = Math.min(6, barHeight / 2, Math.abs(end - zero));
       const edge = end - Math.sign(end - zero) * radius;
@@ -184,7 +184,7 @@ function drawBars(ctx, width, height, { items }) {
       ctx.closePath();
       ctx.fill();
     }
-    ctx.fillStyle = '#4E5969';
+    ctx.fillStyle = '#51463F';
     ctx.textAlign = 'right';
     if (rowHeight >= 10) ctx.fillText(item.name, left - 6, center, left - 8);
     ctx.textAlign = 'left';

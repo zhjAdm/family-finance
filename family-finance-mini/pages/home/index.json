@@ -1,0 +1,9 @@
+{
+  "disableScroll": true,
+  "usingComponents": {
+    "bottom-nav": "/components/bottom-nav/index",
+    "dashboard-tab": "/pages/dashboard/index",
+    "record-tab": "/components/record-tab/index",
+    "settings-tab": "/pages/settings/index"
+  }
+}

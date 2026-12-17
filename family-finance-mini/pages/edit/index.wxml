@@ -6,7 +6,10 @@
       <text>{{item.label}}{{item.required ? ' *' : ''}}</text>
       <picker wx:if="{{item.type === 'date'}}" mode="date" value="{{item.value}}" data-key="{{item.key}}" bindchange="changeDate"><view>{{item.value || '选择日期'}}</view></picker>
       <picker wx:elif="{{item.type === 'choice'}}" range="{{item.choices}}" range-key="label" value="{{item.selected}}" data-key="{{item.key}}" bindchange="pick"><view>{{item.value || (item.choices.length ? '请选择' : '暂无可选项')}}</view></picker>
-      <switch wx:elif="{{item.type === 'switch'}}" checked="{{item.value}}" data-key="{{item.key}}" bindchange="input" color="#409EFF" />
+      <button wx:elif="{{item.type === 'switch'}}" class="glass-switch {{item.value ? 'glass-switch-on' : ''}}"
+        size="mini" data-key="{{item.key}}" bindtap="toggleSwitch" aria-label="{{item.label}}，{{item.value ? '已开启' : '已关闭'}}">
+        <view class="glass-switch-thumb" aria-hidden="{{true}}" />
+      </button>
       <input wx:else type="{{item.type === 'decimal' ? 'digit' : (item.type === 'integer' ? 'number' : 'text')}}" value="{{item.value}}" data-key="{{item.key}}" bindinput="input" maxlength="255" />
     </view>
     <view class="row" wx:if="{{golds}}"><text>克重单价</text><text>{{goldPrice}}</text></view>

@@ -2,8 +2,9 @@
   <view class="record-header">
     <text class="page-title">{{title}}</text>
     <view class="record-controls">
-      <view wx:if="{{snapshots}}" class="view-toggle">
-        <button wx:for="{{snapshotModes}}" wx:key="*this" size="mini" class="{{modeIndex === index ? 'selected' : ''}}" data-index="{{index}}" bindtap="changeMode">{{item}}</button>
+      <view wx:if="{{snapshots}}" class="glass-toggle">
+        <view aria-hidden="{{true}}" class="glass-toggle-thumb {{modeIndex ? 'glass-toggle-thumb-right' : ''}}" />
+        <button wx:for="{{snapshotModes}}" wx:key="*this" size="mini" class="{{modeIndex === index ? 'active' : ''}}" data-index="{{index}}" bindtap="changeMode">{{item}}</button>
       </view>
       <button wx:if="{{assetTypes}}" size="mini" bindtap="importAssetTypes" disabled="{{busy}}">导入</button>
       <button wx:if="{{golds}}" size="mini" class="record-icon-button" bindtap="refreshPrice" disabled="{{busy}}" aria-label="更新金价">
@@ -28,7 +29,7 @@
     </view>
   </view>
   <view class="error" wx:if="{{error}}">{{error}} <text bindtap="load">重试</text></view>
-  <view class="card muted" wx:if="{{loading}}">正在加载</view>
+  <view class="card muted" wx:if="{{loading && !rows.length}}">正在加载</view>
   <view class="card muted" wx:elif="{{!error && !count}}">暂无记录</view>
   <view class="card hero hero-green" wx:if="{{goals && rows.length}}">
     <view class="muted">{{rows[0].title}}</view>
