@@ -1,6 +1,7 @@
 const Decimal = require('decimal.js');
 const { createHash } = require('node:crypto');
 const { fail, date, amount, id } = require('./savings-validation');
+const { deriveBalance } = require('./linked-snapshot-draft');
 
 function day(value) {
   return value.toISOString().slice(0, 10);
@@ -63,6 +64,12 @@ async function prepare(db, input, month) {
   const entries = [];
   const snapshots = [];
   const snapshotKeys = new Set();
+  const snapshotCounts = new Map();
+  for (const row of input) {
+    if (row?.kind !== 'SNAPSHOT') continue;
+    const key = [row.accountId, row.assetTypeId].join('/');
+    snapshotCounts.set(key, (snapshotCounts.get(key) || 0) + 1);
+  }
   const affected = new Set();
 
   for (const [index, row] of input.entries()) {
@@ -81,6 +88,22 @@ async function prepare(db, input, month) {
         const assetTypeId = id(row.assetTypeId, '资产类型');
         const assetType = typeMap.get(assetTypeId);
         if (!account.enabled || !assetType) fail('请选择已启用的账户和资产类型');
+
+        if (row.derivation) {
+          const linkedPlan = plans.find(plan => plan.linkedAccountId === accountId && plan.linkedAssetTypeId === assetTypeId);
+          if (!linkedPlan || assetType.direction !== 'ASSET') fail('请选择绑定计划的资产类型，或填写实际余额');
+          if (snapshotCounts.get([accountId, assetTypeId].join('/')) > 1) {
+            fail('同一账户的推算余额只能提交一条，请核对实际余额');
+          }
+          const delta = amount(row.derivation.delta, true);
+          if (new Decimal(delta).isZero()) fail('推算的变动金额必须大于或小于 0');
+          const derived = await deriveBalance(db, { accountId, assetTypeId, month, delta });
+          if (!derived.amount || derived.amount !== value || derived.baselineId !== row.derivation.baselineId ||
+              derived.baselineUpdatedAt !== row.derivation.baselineUpdatedAt) {
+            fail('推算依据已变动，请重新解析或填写实际余额', 409);
+          }
+          warnings.push(prefix + account.name + ' · ' + derived.note);
+        }
 
         const key = [row.date, accountId, assetTypeId].join('/');
         if (snapshotKeys.has(key)) fail('本批次已有同日同账户同类型快照');

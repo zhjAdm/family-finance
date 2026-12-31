@@ -38,7 +38,7 @@ async function parseMonthlyUpdate(text, month, options) {
               'Return only JSON: {"rows":[{"kind":"DEPOSIT|WITHDRAW|TRANSFER|SNAPSHOT|UNKNOWN","planId":"","accountId":"","destinationAccountId":"","date":"","amount":"","note":""}]}',
               'Use DEPOSIT or WITHDRAW only for allocations to or from a savings plan, and TRANSFER for a move within one plan.',
               'For a transfer accountId is the source and destinationAccountId is the destination.',
-              'A plan with linkedAccountId derives progress from snapshots only. Use UNKNOWN with a note requesting the account balance for any deposit, withdrawal, or transfer reported for a linked plan. When the user explicitly gives its current balance, create a SNAPSHOT for its linked account.',
+              'For a linked plan, still extract DEPOSIT or WITHDRAW for an explicit change, with the plan ID and its linked account unless the user names a different account. If the user explicitly gives its current balance instead, use SNAPSHOT with the plan ID and linked account. For one account, prefer a stated ending balance over changes already reflected in it.',
               'SNAPSHOT requires an explicit absolute account balance. A balance change alone is UNKNOWN. Never calculate an absolute balance.',
               'Use exact catalog IDs as strings only when the match is unambiguous. Leave missing or ambiguous values blank.',
               'For dates use YYYY-MM-DD only when explicitly given by the user, resolving missing year/month using the selected month. An explicit month-end means the last day. Never guess a day.',

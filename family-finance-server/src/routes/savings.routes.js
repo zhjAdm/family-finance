@@ -6,6 +6,7 @@ const { fail, date, amount, id } = require('../services/savings-validation');
 const { catalog, prepare, balanceByAccount, digest } = require('../services/monthly-update');
 const { modelEnabled, parseMonthlyUpdate } = require('../services/monthly-update-model');
 const Decimal = require('decimal.js');
+const { fillMonthlyDrafts } = require('../services/linked-snapshot-draft');
 const { bindingData, latestSnapshot, progress, snapshotAmount, reviewSwitch } = require('../services/savings-link');
 
 const router = Router();
@@ -110,8 +111,9 @@ router.post('/savings/parse', async (req, res, next) => {
     const { text, month } = req.body;
     if (typeof text !== 'string' || !text.trim() || text.length > 2000) fail('请输入 1 到 2000 字的月度变动');
     date(month + '-01');
-    const rows = await parseMonthlyUpdate(text.trim(), month, await catalog(prisma));
-    res.json(success(rows));
+    const options = await catalog(prisma);
+    const rows = await parseMonthlyUpdate(text.trim(), month, options);
+    res.json(success(await fillMonthlyDrafts(prisma, rows, month, options.plans)));
   } catch (error) { next(error); }
 });
 
