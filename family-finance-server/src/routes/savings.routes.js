@@ -6,6 +6,7 @@ const { fail, date, amount, id } = require('../services/savings-validation');
 const { catalog, prepare, balanceByAccount, digest } = require('../services/monthly-update');
 const { modelEnabled, parseMonthlyUpdate } = require('../services/monthly-update-model');
 const Decimal = require('decimal.js');
+const { savingsCategoryId, changeAnnualGoal } = require('../services/savings-annual-goal');
 const { fillMonthlyDrafts } = require('../services/linked-snapshot-draft');
 const { bindingData, latestSnapshot, progress, snapshotAmount, reviewSwitch } = require('../services/savings-link');
 
@@ -13,10 +14,17 @@ const router = Router();
 
 router.get('/savings', async (_req, res, next) => {
   try {
-    const options = await catalog(prisma);
-    const entries = await prisma.financeSavingsEntry.findMany({
-      orderBy: [{ entryDate: 'desc' }, { id: 'desc' }],
-    });
+    const [options, entries, categories, annualGoals] = await Promise.all([
+      catalog(prisma),
+      prisma.financeSavingsEntry.findMany({ orderBy: [{ entryDate: 'desc' }, { id: 'desc' }] }),
+      prisma.financeSavingsCategory.findMany({ orderBy: { id: 'asc' } }),
+      prisma.financeSavingsAnnualGoal.findMany({ orderBy: { year: 'desc' } }),
+    ]);
+    const goalsByPlan = new Map();
+    for (const goal of annualGoals) {
+      if (!goalsByPlan.has(goal.planId)) goalsByPlan.set(goal.planId, []);
+      goalsByPlan.get(goal.planId).push(goal);
+    }
     const grouped = new Map();
     for (const entry of entries) {
       if (!grouped.has(entry.planId)) grouped.set(entry.planId, []);
@@ -33,13 +41,14 @@ router.get('/savings', async (_req, res, next) => {
       return {
         ...plan,
         ...progress(saved, plan.targetAmount),
+        annualGoals: goalsByPlan.get(plan.id) || [],
         snapshotDate: snapshot?.snapshotDate ?? null,
         balances: balances.filter(([, value]) => !value.isZero())
           .map(([accountId, value]) => ({ accountId, amount: value.toFixed(2) })),
         history,
       };
     }));
-    res.json(success({ ...options, plans, modelEnabled: await modelEnabled() }));
+    res.json(success({ ...options, plans, categories, modelEnabled: await modelEnabled() }));
   } catch (error) { next(error); }
 });
 
@@ -49,11 +58,13 @@ router.post('/savings/plans', async (req, res, next) => {
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 80) fail('计划名称须为 1 到 80 个字符');
     if (!['manual', 'linked'].includes(mode)) fail('请选择计划进度方式');
     const data = { name: name.trim(), targetAmount: amount(targetAmount), targetDate: date(targetDate) };
-    const plan = mode === 'manual' ? await prisma.financeSavingsPlan.create({ data })
-      : await prisma.$transaction(async db => {
-        const binding = await bindingData(db, { linkedAccountId, linkedAssetTypeId });
-        return db.financeSavingsPlan.create({ data: { ...data, ...binding } });
-      }, { isolationLevel: 'Serializable' });
+    const plan = await prisma.$transaction(async db => {
+      const categoryId = await savingsCategoryId(db, req.body.categoryId);
+      const binding = mode === 'linked' ? await bindingData(db, { linkedAccountId, linkedAssetTypeId }) : {};
+      const created = await db.financeSavingsPlan.create({ data: { ...data, ...binding, categoryId } });
+      if (req.body.annualGoal !== undefined) await changeAnnualGoal(db, created, req.body.annualGoal);
+      return created;
+    }, { isolationLevel: 'Serializable' });
     res.status(201).json(success(plan));
   } catch (error) {
     if (error.code === 'P2002') {
@@ -62,6 +73,43 @@ router.post('/savings/plans', async (req, res, next) => {
     }
     if (error.code === 'P2034') {
       return next(Object.assign(new Error('账户分配刚有变动，请重试创建计划'), { statusCode: 409 }));
+    }
+    next(error);
+  }
+});
+
+router.put('/savings/plans/:id/preferences', async (req, res, next) => {
+  try {
+    const planId = id(req.params.id, '计划');
+    await prisma.$transaction(async db => {
+      const plan = await db.financeSavingsPlan.findUnique({ where: { id: planId } });
+      if (!plan) fail('存款计划不存在', 404);
+      if (req.body.categoryId !== undefined) {
+        const categoryId = await savingsCategoryId(db, req.body.categoryId, plan.categoryId);
+        await db.financeSavingsPlan.update({ where: { id: planId }, data: { categoryId } });
+      }
+      if (req.body.annualGoal !== undefined) await changeAnnualGoal(db, plan, req.body.annualGoal);
+    }, { isolationLevel: 'Serializable' });
+    res.json(success(null, '计划设置已保存'));
+  } catch (exception) {
+    if (['P2002', 'P2034'].includes(exception.code)) {
+      return res.status(409).json({ code: 409, message: '计划设置刚有变动，请重试', data: null });
+    }
+    next(exception);
+  }
+});
+
+router.delete('/savings/plans/:id', async (req, res, next) => {
+  try {
+    const planId = id(req.params.id, '计划');
+    await prisma.$transaction(async db => {
+      await db.financeSavingsEntry.deleteMany({ where: { planId } });
+      await db.financeSavingsPlan.deleteMany({ where: { id: planId } });
+    }, { isolationLevel: 'Serializable' });
+    res.json(success(null, '计划已删除'));
+  } catch (error) {
+    if (['P2003', 'P2034'].includes(error.code)) {
+      return res.status(409).json({ code: 409, message: '计划明细正在更新，请刷新后重试删除', data: null });
     }
     next(error);
   }

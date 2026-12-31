@@ -12,6 +12,7 @@ const assetTypeRoutes = require('./routes/assetType.routes');
 const accountRoutes = require('./routes/account.routes');
 const snapshotRoutes = require('./routes/snapshot.routes');
 const savingsRoutes = require('./routes/savings.routes');
+const savingsCategoriesRoutes = require('./routes/savings-categories.routes');
 const optionRoutes = require('./routes/option.routes');
 const exportRoutes = require('./routes/export.routes');
 const goldRoutes = require('./routes/gold.routes');
@@ -30,7 +31,7 @@ app.use(express.json());
 const financeApi = express.Router();
 financeApi.use(
   dashboardRoutes, yearGoalRoutes, ownerRoutes, assetTypeRoutes, accountRoutes,
-  snapshotRoutes, savingsRoutes, optionRoutes, exportRoutes, goldRoutes, configRoutes,
+  snapshotRoutes, savingsRoutes, savingsCategoriesRoutes, optionRoutes, exportRoutes, goldRoutes, configRoutes,
 );
 
 app.use('/mini-api', (_req, res, next) => {

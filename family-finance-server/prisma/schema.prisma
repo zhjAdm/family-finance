@@ -148,6 +148,9 @@ model FinanceSavingsPlan {
   linkedAssetTypeId BigInt?               @map("linked_asset_type_id")
   linkedAccount     FinanceAccount?       @relation(fields: [linkedAccountId], references: [id], onDelete: Restrict)
   linkedAssetType   FinanceAssetType?     @relation(fields: [linkedAssetTypeId], references: [id], onDelete: Restrict)
+  categoryId        BigInt?                 @map("category_id")
+  category          FinanceSavingsCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  annualGoals       FinanceSavingsAnnualGoal[]
   entries           FinanceSavingsEntry[]
 
   @@map("finance_savings_plan")
@@ -177,4 +180,25 @@ model FinanceSavingsBatch {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("finance_savings_batch")
+}
+
+model FinanceSavingsCategory {
+  id      BigInt               @id @default(autoincrement())
+  name    String               @unique @db.VarChar(50)
+  enabled Boolean              @default(true)
+  plans   FinanceSavingsPlan[]
+
+  @@map("finance_savings_category")
+}
+
+model FinanceSavingsAnnualGoal {
+  planId       BigInt             @map("plan_id")
+  year         Int
+  targetAmount Decimal            @map("target_amount") @db.Decimal(18, 2)
+  zeroBaseline Boolean            @default(false) @map("zero_baseline")
+  plan         FinanceSavingsPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@id([planId, year])
+  @@index([year])
+  @@map("finance_savings_annual_goal")
 }

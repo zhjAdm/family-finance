@@ -2,6 +2,7 @@ const { Router } = require('express');
 const prisma = require('../prisma');
 const { success } = require('../utils/response');
 const { getCurrentPrice } = require('../services/gold-price.service');
+const { annualSavingsSummary } = require('../services/savings-annual-goal');
 
 const router = Router();
 
@@ -345,8 +346,10 @@ router.get('/dashboard', async (req, res, next) => {
     const goldMarketValue = goldCurrentPrice ? goldTotalWeight * goldCurrentPrice : null;
     const goldProfit = goldMarketValue !== null ? goldMarketValue - goldTotalAmount : null;
 
+    const savingsAnnualGoal = ownerId ? null : await annualSavingsSummary(prisma, targetYear);
     res.json(success({
       year: targetYear,
+      savingsAnnualGoal,
       latestSnapshotDate: latestSnapshotDateStr,
       currentTotalAmount: String(currentTotalAmount),
       startAmount: String(startAmount),
