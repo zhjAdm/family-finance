@@ -31,8 +31,21 @@ function balanceByAccount(entries) {
   return balances;
 }
 
+function netContributions(entries) {
+  if (!entries.some(entry => entry.contributorId != null || entry.jointContribution)) return [];
+  const totals = new Map();
+  for (const entry of entries) {
+    if (entry.kind !== 'DEPOSIT' && entry.kind !== 'WITHDRAW') continue;
+    const contributorId = entry.jointContribution ? 'shared' : entry.contributorId ?? null;
+    const amount = new Decimal(entry.amount);
+    const change = entry.kind === 'DEPOSIT' ? amount : amount.negated();
+    totals.set(contributorId, (totals.get(contributorId) || new Decimal(0)).plus(change));
+  }
+  return [...totals].map(([contributorId, value]) => ({ contributorId, amount: value.toFixed(2) }));
+}
+
 async function catalog(db) {
-  const [plans, accounts, assetTypes] = await Promise.all([
+  const [plans, accounts, assetTypes, contributors] = await Promise.all([
     db.financeSavingsPlan.findMany({
       orderBy: { id: 'asc' },
       include: { linkedAssetType: { select: { name: true } } },
@@ -48,17 +61,22 @@ async function catalog(db) {
       where: { enabled: true }, orderBy: [{ sort: 'asc' }, { id: 'asc' }],
       select: { id: true, name: true, direction: true },
     }),
+    db.financeOwner.findMany({
+      orderBy: [{ sort: 'asc' }, { id: 'asc' }],
+      select: { id: true, name: true, displayName: true, enabled: true },
+    }),
   ]);
-  return { plans, accounts, assetTypes };
+  return { plans, accounts, assetTypes, contributors };
 }
 
 async function prepare(db, input, month) {
   if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) fail('请选择月份');
   if (!Array.isArray(input) || input.length < 1 || input.length > 30) fail('请添加 1 到 30 条记录');
-  const { plans, accounts, assetTypes } = await catalog(db);
+  const { plans, accounts, assetTypes, contributors } = await catalog(db);
   const accountMap = new Map(accounts.map(account => [account.id, account]));
   const typeMap = new Map(assetTypes.map(type => [type.id, type]));
   const planMap = new Map(plans.map(plan => [plan.id, plan]));
+  const enabledContributors = new Set(contributors.filter(owner => owner.enabled).map(owner => owner.id));
   const linkedAccounts = new Set(plans.map(plan => plan.linkedAccountId).filter(Boolean));
   const warnings = [];
   const entries = [];
@@ -139,7 +157,20 @@ async function prepare(db, input, month) {
         if (linkedAccounts.has(destinationAccountId)) fail('转入账户已绑定专用计划，请使用其他账户');
         affected.add(destinationAccountId);
       }
-      entries.push({ planId, accountId, destinationAccountId, entryDate, kind: row.kind, amount: value });
+      const entry = { planId, accountId, destinationAccountId, entryDate, kind: row.kind, amount: value };
+      if (row.kind !== 'TRANSFER') {
+        if (row.contributorId === 'shared') {
+          entry.jointContribution = true;
+        } else {
+          if (!row.contributorId) fail('请选择出资人或家庭共同');
+          const contributorId = id(row.contributorId, '出资人');
+          if (!enabledContributors.has(contributorId)) fail('请选择已启用的出资人');
+          entry.contributorId = contributorId;
+        }
+      } else if (row.contributorId) {
+        fail('更换存放账户无需指定出资人');
+      }
+      entries.push(entry);
     } catch (error) {
       if (error.statusCode === 400) fail(prefix + error.message);
       throw error;
@@ -166,7 +197,7 @@ async function prepare(db, input, month) {
 
 function entryKey(entry) {
   return [entry.planId, entry.accountId, entry.destinationAccountId, day(entry.entryDate),
-    entry.kind, new Decimal(entry.amount).toFixed(2)].join('/');
+    entry.kind, new Decimal(entry.amount).toFixed(2), entry.jointContribution ? 'shared' : entry.contributorId].join('/');
 }
 
 function validateBalances(entries, plans, accounts) {
@@ -223,4 +254,4 @@ async function appendAllocationWarnings(db, affected, entries, snapshots, accoun
   }
 }
 
-module.exports = { catalog, prepare, balanceByAccount, digest };
+module.exports = { catalog, prepare, balanceByAccount, netContributions, digest };

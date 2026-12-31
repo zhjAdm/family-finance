@@ -44,7 +44,7 @@ async function fillMonthlyDrafts(db, rows, month, plans) {
     const accountId = String(binding.linkedAccountId);
     if (row.accountId && row.accountId !== accountId) return draft;
     return {
-      ...draft, kind: 'SNAPSHOT', accountId, assetTypeId: String(binding.linkedAssetTypeId),
+      ...draft, kind: 'SNAPSHOT', accountId, contributorId: '', assetTypeId: String(binding.linkedAssetTypeId),
       amount: row.kind === 'SNAPSHOT' ? row.amount : '',
       ...(row.kind === 'DEPOSIT' || row.kind === 'WITHDRAW' ? { movement: row } : {}),
     };

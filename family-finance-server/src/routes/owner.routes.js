@@ -82,6 +82,12 @@ router.delete('/owners/:id', async (req, res, next) => {
     if (accountCount > 0 || snapshotCount > 0) {
       return res.status(400).json({ code: 400, message: '该所有人已被账户或快照引用，不允许删除，只能停用', data: null });
     }
+    const contribution = await prisma.financeSavingsEntry.findFirst({
+      where: { contributorId: id }, select: { id: true },
+    });
+    if (contribution) {
+      return res.status(400).json({ code: 400, message: '该所有人已有出资明细，请使用停用', data: null });
+    }
     await prisma.financeOwner.delete({ where: { id } });
     res.json(success(null, '删除成功'));
   } catch (err) { next(err); }

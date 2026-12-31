@@ -1,6 +1,6 @@
 {
   "name": "family-finance-server",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "家庭财务管理系统后端",
   "private": true,
   "scripts": {

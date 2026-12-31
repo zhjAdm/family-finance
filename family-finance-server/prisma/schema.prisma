@@ -37,6 +37,8 @@ model FinanceOwner {
   accounts    FinanceAccount[]
   snapshots   FinanceAssetSnapshot[]
   yearGoals   FinanceYearGoal[]
+  savingsContributions FinanceSavingsEntry[]
+  wechatBinding FinanceWechatOwnerBinding?
 
   @@map("finance_owner")
 }
@@ -161,6 +163,8 @@ model FinanceSavingsEntry {
   planId               BigInt             @map("plan_id")
   accountId            BigInt             @map("account_id")
   destinationAccountId BigInt?            @map("destination_account_id")
+  contributorId        BigInt?            @map("contributor_id")
+  jointContribution    Boolean            @default(false) @map("joint_contribution")
   entryDate            DateTime           @map("entry_date") @db.Date
   kind                 String             @db.VarChar(12)
   amount               Decimal            @db.Decimal(18, 2)
@@ -168,9 +172,12 @@ model FinanceSavingsEntry {
   account              FinanceAccount     @relation("SavingsAccount", fields: [accountId], references: [id], onDelete: Restrict)
   destinationAccount   FinanceAccount?    @relation("SavingsDestination", fields: [destinationAccountId], references: [id], onDelete: Restrict)
 
+  contributor          FinanceOwner?      @relation(fields: [contributorId], references: [id], onDelete: Restrict)
+
   @@index([planId, entryDate])
   @@index([accountId])
   @@index([destinationAccountId])
+  @@index([contributorId])
   @@map("finance_savings_entry")
 }
 
@@ -201,4 +208,12 @@ model FinanceSavingsAnnualGoal {
   @@id([planId, year])
   @@index([year])
   @@map("finance_savings_annual_goal")
+}
+
+model FinanceWechatOwnerBinding {
+  openid  String       @id @db.VarChar(128)
+  ownerId BigInt       @unique @map("owner_id")
+  owner   FinanceOwner @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("finance_wechat_owner_binding")
 }

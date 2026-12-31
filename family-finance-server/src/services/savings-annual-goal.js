@@ -24,8 +24,20 @@ async function savingsCategoryId(db, value, currentId) {
   return categoryId;
 }
 
-async function changeAnnualGoal(db, plan, input) {
-  const goal = annualGoalInput(input);
+async function changeAnnualGoals(db, plan, { annualGoal, annualGoals }) {
+  if (annualGoals === undefined && annualGoal === undefined) return;
+  const input = annualGoals === undefined ? [annualGoal] : annualGoals;
+  if ((annualGoal !== undefined && annualGoals !== undefined) || !Array.isArray(input) || input.length > 100) {
+    fail('请选择有效的年度目标设置');
+  }
+  const goals = input.map(annualGoalInput);
+  if (new Set(goals.map(goal => goal.year)).size !== goals.length) fail('每个年份只能提交一次');
+  for (const goal of goals) {
+    await changeAnnualGoal(db, plan, goal);
+  }
+}
+
+async function changeAnnualGoal(db, plan, goal) {
   const where = { planId: plan.id, year: goal.year };
   if (!goal.enabled) {
     await db.financeSavingsAnnualGoal.deleteMany({ where });
@@ -97,4 +109,4 @@ async function linkedIncrease(db, goal, start, end) {
   };
 }
 
-module.exports = { savingsCategoryId, changeAnnualGoal, annualSavingsSummary };
+module.exports = { savingsCategoryId, changeAnnualGoals, annualSavingsSummary };

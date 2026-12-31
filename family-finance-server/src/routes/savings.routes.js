@@ -3,22 +3,24 @@ const { randomUUID } = require('node:crypto');
 const prisma = require('../prisma');
 const { success } = require('../utils/response');
 const { fail, date, amount, id } = require('../services/savings-validation');
-const { catalog, prepare, balanceByAccount, digest } = require('../services/monthly-update');
+const { catalog, prepare, balanceByAccount, netContributions, digest } = require('../services/monthly-update');
 const { modelEnabled, parseMonthlyUpdate } = require('../services/monthly-update-model');
 const Decimal = require('decimal.js');
-const { savingsCategoryId, changeAnnualGoal } = require('../services/savings-annual-goal');
+const { savingsCategoryId, changeAnnualGoals } = require('../services/savings-annual-goal');
+const { boundOwnerId } = require('../services/wechat-owner');
 const { fillMonthlyDrafts } = require('../services/linked-snapshot-draft');
 const { bindingData, latestSnapshot, progress, snapshotAmount, reviewSwitch } = require('../services/savings-link');
 
 const router = Router();
 
-router.get('/savings', async (_req, res, next) => {
+router.get('/savings', async (req, res, next) => {
   try {
-    const [options, entries, categories, annualGoals] = await Promise.all([
+    const [options, entries, categories, annualGoals, currentContributorId] = await Promise.all([
       catalog(prisma),
       prisma.financeSavingsEntry.findMany({ orderBy: [{ entryDate: 'desc' }, { id: 'desc' }] }),
       prisma.financeSavingsCategory.findMany({ orderBy: { id: 'asc' } }),
       prisma.financeSavingsAnnualGoal.findMany({ orderBy: { year: 'desc' } }),
+      boundOwnerId(prisma, req.wechat?.openid),
     ]);
     const goalsByPlan = new Map();
     for (const goal of annualGoals) {
@@ -42,13 +44,14 @@ router.get('/savings', async (_req, res, next) => {
         ...plan,
         ...progress(saved, plan.targetAmount),
         annualGoals: goalsByPlan.get(plan.id) || [],
+        contributions: plan.linkedAccountId ? [] : netContributions(history),
         snapshotDate: snapshot?.snapshotDate ?? null,
         balances: balances.filter(([, value]) => !value.isZero())
           .map(([accountId, value]) => ({ accountId, amount: value.toFixed(2) })),
         history,
       };
     }));
-    res.json(success({ ...options, plans, categories, modelEnabled: await modelEnabled() }));
+    res.json(success({ ...options, plans, categories, currentContributorId, modelEnabled: await modelEnabled() }));
   } catch (error) { next(error); }
 });
 
@@ -62,7 +65,7 @@ router.post('/savings/plans', async (req, res, next) => {
       const categoryId = await savingsCategoryId(db, req.body.categoryId);
       const binding = mode === 'linked' ? await bindingData(db, { linkedAccountId, linkedAssetTypeId }) : {};
       const created = await db.financeSavingsPlan.create({ data: { ...data, ...binding, categoryId } });
-      if (req.body.annualGoal !== undefined) await changeAnnualGoal(db, created, req.body.annualGoal);
+      await changeAnnualGoals(db, created, req.body);
       return created;
     }, { isolationLevel: 'Serializable' });
     res.status(201).json(success(plan));
@@ -88,7 +91,7 @@ router.put('/savings/plans/:id/preferences', async (req, res, next) => {
         const categoryId = await savingsCategoryId(db, req.body.categoryId, plan.categoryId);
         await db.financeSavingsPlan.update({ where: { id: planId }, data: { categoryId } });
       }
-      if (req.body.annualGoal !== undefined) await changeAnnualGoal(db, plan, req.body.annualGoal);
+      await changeAnnualGoals(db, plan, req.body);
     }, { isolationLevel: 'Serializable' });
     res.json(success(null, '计划设置已保存'));
   } catch (exception) {
@@ -159,8 +162,10 @@ router.post('/savings/parse', async (req, res, next) => {
     const { text, month } = req.body;
     if (typeof text !== 'string' || !text.trim() || text.length > 2000) fail('请输入 1 到 2000 字的月度变动');
     date(month + '-01');
-    const options = await catalog(prisma);
-    const rows = await parseMonthlyUpdate(text.trim(), month, options);
+    const [options, currentContributorId] = await Promise.all([
+      catalog(prisma), boundOwnerId(prisma, req.wechat?.openid),
+    ]);
+    const rows = await parseMonthlyUpdate(text.trim(), month, options, currentContributorId);
     res.json(success(await fillMonthlyDrafts(prisma, rows, month, options.plans)));
   } catch (error) { next(error); }
 });

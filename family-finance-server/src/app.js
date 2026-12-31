@@ -3,6 +3,8 @@ const cors = require('cors');
 const morgan = require('morgan');
 const { timingSafeEqual } = require('node:crypto');
 const errorHandler = require('./middleware/errorHandler');
+const prisma = require('./prisma');
+const { boundOwnerId } = require('./services/wechat-owner');
 const { login, requireSession } = require('./wechat-auth');
 
 const dashboardRoutes = require('./routes/dashboard.routes');
@@ -40,8 +42,11 @@ app.use('/mini-api', (_req, res, next) => {
 });
 app.post('/mini-api/session', login);
 app.use('/mini-api', requireSession);
-app.get('/mini-api/session', (req, res) => {
-  res.json(success({ canManageFamily: req.wechat.canManageFamily }));
+app.get('/mini-api/session', async (req, res, next) => {
+  try {
+    const ownerId = await boundOwnerId(prisma, req.wechat.openid);
+    res.json(success({ canManageFamily: req.wechat.canManageFamily, ownerId }));
+  } catch (err) { next(err); }
 });
 app.use('/mini-api/family', wechatFamilyRoutes);
 app.use('/mini-api/monthly-model', monthlyModelRoutes);
