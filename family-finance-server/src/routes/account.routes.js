@@ -113,6 +113,19 @@ router.delete('/accounts/:id', async (req, res, next) => {
     if (snapshotCount > 0) {
       return res.status(400).json({ code: 400, message: '该账户已被快照引用，不允许删除，只能停用', data: null });
     }
+    const savingsEntry = await prisma.financeSavingsEntry.findFirst({
+      where: { OR: [{ accountId: id }, { destinationAccountId: id }] },
+      select: { id: true },
+    });
+    if (savingsEntry) {
+      return res.status(400).json({ code: 400, message: '该账户已有存款计划明细，请使用停用', data: null });
+    }
+    const linkedPlan = await prisma.financeSavingsPlan.findUnique({
+      where: { linkedAccountId: id }, select: { id: true },
+    });
+    if (linkedPlan) {
+      return res.status(400).json({ code: 400, message: '该账户已绑定存款计划，请使用停用', data: null });
+    }
     await prisma.financeAccount.delete({ where: { id } });
     res.json(success(null, '删除成功'));
   } catch (err) { next(err); }

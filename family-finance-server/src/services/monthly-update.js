@@ -1,0 +1,203 @@
+const Decimal = require('decimal.js');
+const { createHash } = require('node:crypto');
+const { fail, date, amount, id } = require('./savings-validation');
+
+function day(value) {
+  return value.toISOString().slice(0, 10);
+}
+
+function digest(value) {
+  return createHash('sha256').update(JSON.stringify(value, (_key, field) =>
+    typeof field === 'bigint' ? String(field) : field,
+  )).digest('hex');
+}
+
+function movements(entry) {
+  const value = new Decimal(entry.amount);
+  if (entry.kind === 'TRANSFER') {
+    return [[entry.accountId, value.negated()], [entry.destinationAccountId, value]];
+  }
+  return [[entry.accountId, entry.kind === 'DEPOSIT' ? value : value.negated()]];
+}
+
+function balanceByAccount(entries) {
+  const balances = new Map();
+  for (const entry of entries) {
+    for (const [accountId, delta] of movements(entry)) {
+      balances.set(accountId, (balances.get(accountId) || new Decimal(0)).plus(delta));
+    }
+  }
+  return balances;
+}
+
+async function catalog(db) {
+  const [plans, accounts, assetTypes] = await Promise.all([
+    db.financeSavingsPlan.findMany({
+      orderBy: { id: 'asc' },
+      include: { linkedAssetType: { select: { name: true } } },
+    }),
+    db.financeAccount.findMany({
+      orderBy: [{ sort: 'asc' }, { id: 'asc' }],
+      select: {
+        id: true, name: true, enabled: true, ownerId: true, defaultAssetTypeId: true,
+        owner: { select: { name: true, displayName: true } },
+      },
+    }),
+    db.financeAssetType.findMany({
+      where: { enabled: true }, orderBy: [{ sort: 'asc' }, { id: 'asc' }],
+      select: { id: true, name: true, direction: true },
+    }),
+  ]);
+  return { plans, accounts, assetTypes };
+}
+
+async function prepare(db, input, month) {
+  if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) fail('请选择月份');
+  if (!Array.isArray(input) || input.length < 1 || input.length > 30) fail('请添加 1 到 30 条记录');
+  const { plans, accounts, assetTypes } = await catalog(db);
+  const accountMap = new Map(accounts.map(account => [account.id, account]));
+  const typeMap = new Map(assetTypes.map(type => [type.id, type]));
+  const planMap = new Map(plans.map(plan => [plan.id, plan]));
+  const linkedAccounts = new Set(plans.map(plan => plan.linkedAccountId).filter(Boolean));
+  const warnings = [];
+  const entries = [];
+  const snapshots = [];
+  const snapshotKeys = new Set();
+  const affected = new Set();
+
+  for (const [index, row] of input.entries()) {
+    const prefix = '第 ' + (index + 1) + ' 条：';
+    try {
+      if (!row || !['SNAPSHOT', 'DEPOSIT', 'WITHDRAW', 'TRANSFER'].includes(row.kind)) fail('请选择记录类型');
+      const entryDate = date(row.date);
+      if (!row.date.startsWith(month + '-')) fail('日期必须在所选月份内');
+      const accountId = id(row.accountId, '账户');
+      const account = accountMap.get(accountId);
+      if (!account) fail('账户不存在');
+      const value = amount(row.amount, row.kind === 'SNAPSHOT');
+      affected.add(accountId);
+
+      if (row.kind === 'SNAPSHOT') {
+        const assetTypeId = id(row.assetTypeId, '资产类型');
+        const assetType = typeMap.get(assetTypeId);
+        if (!account.enabled || !assetType) fail('请选择已启用的账户和资产类型');
+
+        const key = [row.date, accountId, assetTypeId].join('/');
+        if (snapshotKeys.has(key)) fail('本批次已有同日同账户同类型快照');
+        snapshotKeys.add(key);
+        const data = { snapshotDate: entryDate, ownerId: account.ownerId, accountId, assetTypeId };
+        const matches = await db.financeAssetSnapshot.findMany({ where: data, take: 2 });
+        if (matches.length > 1) fail('该组合已有多条快照，请先在资产记录中处理');
+        const existing = matches[0];
+        if (existing) {
+          warnings.push(prefix + account.name + ' · ' + assetType.name + ' · ' + row.date +
+            ' 的余额将从 ¥' + existing.amount + ' 更新到 ¥' + value + '，原备注保留');
+        }
+        const magnitude = new Decimal(value).abs();
+        const calculatedAmount = assetType.direction === 'DEBT' ? magnitude.negated() : magnitude;
+        snapshots.push({
+          data: { ...data, amount: value, calculatedAmount: calculatedAmount.toFixed(2) },
+          existing: existing ? { id: existing.id, updatedAt: existing.updatedAt, amount: existing.amount } : null,
+        });
+        continue;
+      }
+
+      const planId = id(row.planId, '存款计划');
+      if (!planMap.has(planId)) fail('存款计划不存在');
+      if (planMap.get(planId).linkedAccountId) fail('此计划跟随资产快照，请录入账户余额');
+      if (linkedAccounts.has(accountId)) fail('该账户已绑定专用计划，请使用其他账户');
+      if (row.kind === 'DEPOSIT' && !account.enabled) fail('请选择已启用的账户');
+      let destinationAccountId = null;
+      if (row.kind === 'TRANSFER') {
+        destinationAccountId = id(row.destinationAccountId, '转入账户');
+        if (destinationAccountId === accountId || !accountMap.get(destinationAccountId)?.enabled) {
+          fail('转入账户须已启用且与转出账户不同');
+        }
+        if (linkedAccounts.has(destinationAccountId)) fail('转入账户已绑定专用计划，请使用其他账户');
+        affected.add(destinationAccountId);
+      }
+      entries.push({ planId, accountId, destinationAccountId, entryDate, kind: row.kind, amount: value });
+    } catch (error) {
+      if (error.statusCode === 400) fail(prefix + error.message);
+      throw error;
+    }
+  }
+
+  if (entries.length) {
+    const planIds = [...new Set(entries.map(entry => entry.planId))];
+    const history = await db.financeSavingsEntry.findMany({ where: { planId: { in: planIds } }, orderBy: { id: 'asc' } });
+    const seen = new Set(history.map(entryKey));
+    for (const entry of entries) {
+      const key = entryKey(entry);
+      if (seen.has(key)) {
+        warnings.push(planMap.get(entry.planId).name + ' · ' + day(entry.entryDate) + ' · ¥' + entry.amount + ' 存在相同计划明细，请核对');
+      }
+      seen.add(key);
+    }
+    validateBalances([...history, ...entries], planMap, accountMap);
+  }
+
+  await appendAllocationWarnings(db, affected, entries, snapshots, accountMap, warnings);
+  return { entries, snapshots, warnings, signature: digest({ entries, snapshots, warnings }) };
+}
+
+function entryKey(entry) {
+  return [entry.planId, entry.accountId, entry.destinationAccountId, day(entry.entryDate),
+    entry.kind, new Decimal(entry.amount).toFixed(2)].join('/');
+}
+
+function validateBalances(entries, plans, accounts) {
+  const daily = new Map();
+  for (const entry of entries) {
+    for (const [accountId, delta] of movements(entry)) {
+      const key = [day(entry.entryDate), entry.planId, accountId].join('/');
+      daily.set(key, (daily.get(key) || new Decimal(0)).plus(delta));
+    }
+  }
+  const running = new Map();
+  for (const key of [...daily.keys()].sort()) {
+    const [dateText, planId, accountId] = key.split('/');
+    const bucket = planId + '/' + accountId;
+    const total = (running.get(bucket) || new Decimal(0)).plus(daily.get(key));
+    if (total.isNegative() && !total.isZero()) {
+      fail(plans.get(BigInt(planId)).name + '在' + accounts.get(BigInt(accountId)).name + '截至 ' + dateText + ' 的计划金额不足');
+    }
+    running.set(bucket, total);
+  }
+}
+
+async function appendAllocationWarnings(db, affected, entries, snapshots, accounts, warnings) {
+  if (!affected.size) return;
+  const ids = [...affected];
+  const history = await db.financeSavingsEntry.findMany({
+    where: {
+      plan: { linkedAccountId: null },
+      OR: [{ accountId: { in: ids } }, { destinationAccountId: { in: ids } }],
+    },
+  });
+  const allocated = balanceByAccount([...history, ...entries]);
+  for (const accountId of ids) {
+    const total = allocated.get(accountId);
+    if (!total?.gt(0)) continue;
+    const latest = await db.financeAssetSnapshot.findFirst({
+      where: { accountId }, orderBy: { snapshotDate: 'desc' }, select: { snapshotDate: true },
+    });
+    const pending = snapshots.filter(snapshot => snapshot.data.accountId === accountId);
+    const dates = [latest?.snapshotDate, ...pending.map(snapshot => snapshot.data.snapshotDate)].filter(Boolean);
+    if (!dates.length) {
+      warnings.push(accounts.get(accountId).name + '暂无余额快照，无法核对计划分配');
+      continue;
+    }
+    const latestDate = new Date(Math.max(...dates.map(value => value.getTime())));
+    const existing = await db.financeAssetSnapshot.findMany({ where: { accountId, snapshotDate: latestDate } });
+    const replacements = pending.filter(snapshot => snapshot.data.snapshotDate.getTime() === latestDate.getTime());
+    const replacedIds = new Set(replacements.map(snapshot => snapshot.existing?.id));
+    const balance = [...existing.filter(row => !replacedIds.has(row.id)), ...replacements.map(snapshot => snapshot.data)]
+      .reduce((sum, row) => sum.plus(row.calculatedAmount), new Decimal(0));
+    if (total.gt(balance)) {
+      warnings.push(accounts.get(accountId).name + '按 ' + day(latestDate) + ' 快照，计划分配比余额多 ¥' + total.minus(balance).toFixed(2));
+    }
+  }
+}
+
+module.exports = { catalog, prepare, balanceByAccount, digest };

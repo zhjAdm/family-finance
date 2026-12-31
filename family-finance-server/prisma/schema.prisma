@@ -55,8 +55,10 @@ model FinanceAssetType {
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
-  accounts       FinanceAccount[]
-  snapshots      FinanceAssetSnapshot[]
+  accounts  FinanceAccount[]
+  snapshots FinanceAssetSnapshot[]
+
+  savingsPlans FinanceSavingsPlan[]
 
   @@map("finance_asset_type")
 }
@@ -75,9 +77,14 @@ model FinanceAccount {
   createdAt          DateTime @default(now()) @map("created_at")
   updatedAt          DateTime @updatedAt @map("updated_at")
 
-  owner              FinanceOwner      @relation(fields: [ownerId], references: [id])
-  defaultAssetType   FinanceAssetType? @relation(fields: [defaultAssetTypeId], references: [id])
-  snapshots          FinanceAssetSnapshot[]
+  owner            FinanceOwner           @relation(fields: [ownerId], references: [id])
+  defaultAssetType FinanceAssetType?      @relation(fields: [defaultAssetTypeId], references: [id])
+  snapshots        FinanceAssetSnapshot[]
+
+  savingsEntries   FinanceSavingsEntry[] @relation("SavingsAccount")
+  savingsTransfers FinanceSavingsEntry[] @relation("SavingsDestination")
+
+  linkedSavingsPlan FinanceSavingsPlan?
 
   @@map("finance_account")
 }
@@ -130,4 +137,44 @@ model WechatFamilyMember {
   approvedAt DateTime? @map("approved_at")
 
   @@map("wechat_family_member")
+}
+
+model FinanceSavingsPlan {
+  id                BigInt                @id @default(autoincrement())
+  name              String                @unique @db.VarChar(80)
+  targetAmount      Decimal               @map("target_amount") @db.Decimal(18, 2)
+  targetDate        DateTime              @map("target_date") @db.Date
+  linkedAccountId   BigInt?               @unique @map("linked_account_id")
+  linkedAssetTypeId BigInt?               @map("linked_asset_type_id")
+  linkedAccount     FinanceAccount?       @relation(fields: [linkedAccountId], references: [id], onDelete: Restrict)
+  linkedAssetType   FinanceAssetType?     @relation(fields: [linkedAssetTypeId], references: [id], onDelete: Restrict)
+  entries           FinanceSavingsEntry[]
+
+  @@map("finance_savings_plan")
+}
+
+model FinanceSavingsEntry {
+  id                   BigInt             @id @default(autoincrement())
+  planId               BigInt             @map("plan_id")
+  accountId            BigInt             @map("account_id")
+  destinationAccountId BigInt?            @map("destination_account_id")
+  entryDate            DateTime           @map("entry_date") @db.Date
+  kind                 String             @db.VarChar(12)
+  amount               Decimal            @db.Decimal(18, 2)
+  plan                 FinanceSavingsPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  account              FinanceAccount     @relation("SavingsAccount", fields: [accountId], references: [id], onDelete: Restrict)
+  destinationAccount   FinanceAccount?    @relation("SavingsDestination", fields: [destinationAccountId], references: [id], onDelete: Restrict)
+
+  @@index([planId, entryDate])
+  @@index([accountId])
+  @@index([destinationAccountId])
+  @@map("finance_savings_entry")
+}
+
+model FinanceSavingsBatch {
+  id        String   @id @db.Uuid
+  signature String   @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("finance_savings_batch")
 }

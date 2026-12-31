@@ -1,8 +1,14 @@
 const { Router } = require('express');
 const prisma = require('../prisma');
-const { success } = require('../utils/response');
+const { success, error } = require('../utils/response');
+const { MODEL_CONFIG_KEY } = require('../services/monthly-model-config');
 
 const router = Router();
+
+router.all('/config/:key', (req, res, next) => {
+  if (req.params.key === MODEL_CONFIG_KEY) return res.status(404).json(error('配置项不存在', 404));
+  next();
+});
 
 // 读取配置
 router.get('/config/:key', async (req, res, next) => {

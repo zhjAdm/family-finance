@@ -103,6 +103,12 @@ router.delete('/asset-types/:id', async (req, res, next) => {
     if (accountCount > 0 || snapshotCount > 0) {
       return res.status(400).json({ code: 400, message: '该资产类型已被账户或快照引用，不允许删除，只能停用', data: null });
     }
+    const linkedPlan = await prisma.financeSavingsPlan.findFirst({
+      where: { linkedAssetTypeId: id }, select: { id: true },
+    });
+    if (linkedPlan) {
+      return res.status(400).json({ code: 400, message: '该资产类型已绑定存款计划，请使用停用', data: null });
+    }
     await prisma.financeAssetType.delete({ where: { id } });
     res.json(success(null, '删除成功'));
   } catch (err) { next(err); }

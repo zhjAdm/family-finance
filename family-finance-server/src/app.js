@@ -11,11 +11,13 @@ const ownerRoutes = require('./routes/owner.routes');
 const assetTypeRoutes = require('./routes/assetType.routes');
 const accountRoutes = require('./routes/account.routes');
 const snapshotRoutes = require('./routes/snapshot.routes');
+const savingsRoutes = require('./routes/savings.routes');
 const optionRoutes = require('./routes/option.routes');
 const exportRoutes = require('./routes/export.routes');
 const goldRoutes = require('./routes/gold.routes');
 const configRoutes = require('./routes/config.routes');
 const wechatFamilyRoutes = require('./routes/wechat-family.routes');
+const monthlyModelRoutes = require('./routes/monthly-model.routes');
 const { success, error } = require('./utils/response');
 
 const app = express();
@@ -28,7 +30,7 @@ app.use(express.json());
 const financeApi = express.Router();
 financeApi.use(
   dashboardRoutes, yearGoalRoutes, ownerRoutes, assetTypeRoutes, accountRoutes,
-  snapshotRoutes, optionRoutes, exportRoutes, goldRoutes, configRoutes,
+  snapshotRoutes, savingsRoutes, optionRoutes, exportRoutes, goldRoutes, configRoutes,
 );
 
 app.use('/mini-api', (_req, res, next) => {
@@ -41,6 +43,7 @@ app.get('/mini-api/session', (req, res) => {
   res.json(success({ canManageFamily: req.wechat.canManageFamily }));
 });
 app.use('/mini-api/family', wechatFamilyRoutes);
+app.use('/mini-api/monthly-model', monthlyModelRoutes);
 app.use('/mini-api', financeApi);
 app.use('/api', (req, res, next) => {
   const secret = Buffer.from(process.env.WEB_API_PROXY_SECRET || '');
