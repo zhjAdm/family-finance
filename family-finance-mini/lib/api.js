@@ -27,16 +27,16 @@ function handleUnauthorized(session) {
   else openLogin();
 }
 
-function request(path, method = 'GET', data) {
+function request(path, method = 'GET', data, timeout) {
   const session = token();
   if (!session) return Promise.resolve().then(() => requestDemo(path, method, data));
-  return requestRemote(path, method, data, session);
+  return requestRemote(path, method, data, session, timeout);
 }
 
-function requestRemote(path, method, data, session) {
+function requestRemote(path, method, data, session, timeout = 15000) {
   return new Promise((resolve, reject) => {
     wx.request({
-      url: base + path, method, data, timeout: 15000,
+      url: base + path, method, data, timeout,
       header: session ? { Authorization: 'Bearer ' + session } : {},
       success({ statusCode, data: body }) {
         if (statusCode >= 200 && statusCode < 300 && body && body.code === 0) {
@@ -44,7 +44,7 @@ function requestRemote(path, method, data, session) {
           return;
         }
         if (statusCode === 401 && (path !== '/session' || method !== 'POST')) handleUnauthorized(session);
-        reject(Object.assign(new Error((body && body.message) || '请求失败'), { data: body && body.data }));
+        reject(Object.assign(new Error((body && body.message) || '请求失败'), { data: body && body.data, statusCode }));
       },
       fail() { reject(new Error('无法连接家庭财务服务')); },
     });

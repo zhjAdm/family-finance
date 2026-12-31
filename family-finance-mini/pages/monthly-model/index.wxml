@@ -1,0 +1,24 @@
+<view class="screen">
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{loaded}}" class="card">
+    <view class="row">
+      <text class="title">月度更新智能解析</text>
+      <text class="muted">{{enabled ? '已配置' : '待配置'}}</text>
+    </view>
+    <view class="field">接口地址
+      <input value="{{url}}" data-key="url" bindinput="input" maxlength="500"
+        placeholder="https://服务地址/v1/chat/completions" disabled="{{busy}}" />
+    </view>
+    <view class="field">模型名
+      <input value="{{model}}" data-key="model" bindinput="input" maxlength="120"
+        placeholder="模型服务提供的模型名称" disabled="{{busy}}" />
+    </view>
+    <view class="field">API 密钥
+      <input password="{{true}}" value="{{apiKey}}" data-key="apiKey" bindinput="input" maxlength="2000"
+        placeholder="{{hasKey ? '地址不变时，留空保留当前密钥' : '请输入 API 密钥'}}" disabled="{{busy}}" />
+    </view>
+    <button class="primary" bindtap="save" loading="{{busy}}" disabled="{{busy}}">保存配置</button>
+  </view>
+  <view wx:elif="{{busy}}" class="muted">正在加载</view>
+  <button wx:else bindtap="load">重新加载</button>
+</view>

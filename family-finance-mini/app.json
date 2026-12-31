@@ -5,6 +5,7 @@
     "pages/edit/index",
     "pages/exports/index",
     "pages/family/index",
+    "pages/monthly-model/index",
     "pages/login/index"
   ],
   "window": {

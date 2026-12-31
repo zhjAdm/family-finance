@@ -2,7 +2,10 @@ const { tabs } = require('../../lib/navigation');
 
 Page({
   data: {
-    tabs, selected: 'dashboard', mounted: {}, refreshing: {},
+    tabs, selected: 'dashboard', mounted: {}, refreshing: {}, scrollTarget: {},
+  },
+  onLoad({ tab }) {
+    if (tabs.some(item => item.name === tab)) this.setData({ selected: tab });
   },
   onShow() {
     const { selected } = this.data;
@@ -31,6 +34,11 @@ Page({
     } finally {
       this.setData({ ['refreshing.' + name]: false });
     }
+  },
+  scrollSavingsTop() {
+    this.setData({ 'scrollTarget.savings': '' }, () => {
+      this.setData({ 'scrollTarget.savings': 'savings-start' });
+    });
   },
   reachBottom(e) {
     const { name } = e.currentTarget.dataset;

@@ -1,0 +1,11 @@
+.top-actions { margin-top: 0; }
+.new-plan { margin-bottom: 12px; }
+.plan-heading { padding-top: 0; }
+.plan-heading .title, .row .title { margin-bottom: 0; }
+.plan-money { margin: 4px 0 10px; font-size: 23px; font-weight: 600; }
+.history { margin-top: 8px; padding-bottom: 8px; border-top: 1px solid #eaded2; }
+.source-note { margin: 8px 0 14px; overflow-wrap: anywhere; }
+.parse-button { margin-top: 12px; }
+.warning { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #fff4dc; color: #624916; }
+
+.link-review { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f8f2ea; }

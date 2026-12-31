@@ -14,7 +14,7 @@ Component({
   },
   methods: {
     async refresh() {
-      this.setData({ signedIn: isLoggedIn() });
+      this.setData({ signedIn: isLoggedIn(), canManageFamily: false });
       request('/session').then(session => this.setData({ canManageFamily: session.canManageFamily })).catch(() => {
         this.setData({ canManageFamily: false });
       });

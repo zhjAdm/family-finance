@@ -17,6 +17,14 @@
     </view>
     <text class="config-arrow">›</text>
   </navigator>
+  <navigator wx:if="{{canManageFamily}}" class="card config-card" url="/pages/monthly-model/index">
+    <view class="config-icon purple"><image src="/assets/icons/setting-button.svg" mode="aspectFit" /></view>
+    <view class="config-info">
+      <text class="config-label">大模型配置</text>
+      <text class="muted">设置月度更新的智能解析服务</text>
+    </view>
+    <text class="config-arrow">›</text>
+  </navigator>
   <button wx:if="{{signedIn}}" bindtap="logout">退出登录</button>
   <navigator wx:else url="/pages/login/index">微信登录家庭账本</navigator>
 </view>

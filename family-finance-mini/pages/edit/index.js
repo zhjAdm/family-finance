@@ -3,11 +3,12 @@ const { resources, money } = require('../../lib/resources');
 
 Page({
   data: { fields: [], ready: false, saving: false, error: '' },
-  onLoad({ type, id }) {
+  onLoad({ type, id, accountId, assetTypeId }) {
     if (!Object.prototype.hasOwnProperty.call(resources, type)) return wx.navigateBack();
     this.resource = resources[type];
     this.type = type;
     this.id = id;
+    this.prefilledSnapshot = type === 'snapshots' && !id && accountId ? { accountId, assetTypeId } : null;
     wx.setNavigationBarTitle({ title: (id ? '编辑' : '新增') + this.resource.title });
     this.load();
   },
@@ -22,6 +23,11 @@ Page({
       if (!record) throw new Error('记录已删除');
       this.options = Object.fromEntries(sources.map((source, index) => [source, lists[index]]));
       this.values = { ...this.resource.defaults(), ...record };
+      if (this.prefilledSnapshot) {
+        const account = this.options.accounts.find(item => item.id === this.prefilledSnapshot.accountId && item.enabled);
+        const type = this.options['asset-types'].find(item => item.id === this.prefilledSnapshot.assetTypeId && item.enabled);
+        if (account && type) Object.assign(this.values, { ownerId: account.ownerId, accountId: account.id, assetTypeId: type.id });
+      }
       this.renderFields();
       this.setData({ ready: true, golds: this.type === 'golds' });
       if (this.type === 'golds') this.updateGoldPrice();
