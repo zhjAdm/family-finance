@@ -39,6 +39,7 @@ model FinanceOwner {
   yearGoals   FinanceYearGoal[]
   savingsContributions FinanceSavingsEntry[]
   wechatBinding FinanceWechatOwnerBinding?
+  savingsPlans FinanceSavingsPlan[]
 
   @@map("finance_owner")
 }
@@ -86,7 +87,7 @@ model FinanceAccount {
   savingsEntries   FinanceSavingsEntry[] @relation("SavingsAccount")
   savingsTransfers FinanceSavingsEntry[] @relation("SavingsDestination")
 
-  linkedSavingsPlan FinanceSavingsPlan?
+  linkedSavingsPlans FinanceSavingsPlan[]
 
   @@map("finance_account")
 }
@@ -146,15 +147,19 @@ model FinanceSavingsPlan {
   name              String                @unique @db.VarChar(80)
   targetAmount      Decimal               @map("target_amount") @db.Decimal(18, 2)
   targetDate        DateTime              @map("target_date") @db.Date
-  linkedAccountId   BigInt?               @unique @map("linked_account_id")
+  linkedAccountId   BigInt?               @map("linked_account_id")
   linkedAssetTypeId BigInt?               @map("linked_asset_type_id")
   linkedAccount     FinanceAccount?       @relation(fields: [linkedAccountId], references: [id], onDelete: Restrict)
   linkedAssetType   FinanceAssetType?     @relation(fields: [linkedAssetTypeId], references: [id], onDelete: Restrict)
+  ownerId           BigInt?                 @map("owner_id")
+  owner             FinanceOwner?           @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   categoryId        BigInt?                 @map("category_id")
   category          FinanceSavingsCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   annualGoals       FinanceSavingsAnnualGoal[]
   entries           FinanceSavingsEntry[]
 
+  @@unique([linkedAccountId, linkedAssetTypeId])
+  @@index([ownerId])
   @@map("finance_savings_plan")
 }
 

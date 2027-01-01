@@ -120,7 +120,7 @@ router.delete('/accounts/:id', async (req, res, next) => {
     if (savingsEntry) {
       return res.status(400).json({ code: 400, message: '该账户已有存款计划明细，请使用停用', data: null });
     }
-    const linkedPlan = await prisma.financeSavingsPlan.findUnique({
+    const linkedPlan = await prisma.financeSavingsPlan.findFirst({
       where: { linkedAccountId: id }, select: { id: true },
     });
     if (linkedPlan) {

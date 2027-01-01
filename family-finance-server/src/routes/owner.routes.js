@@ -88,6 +88,10 @@ router.delete('/owners/:id', async (req, res, next) => {
     if (contribution) {
       return res.status(400).json({ code: 400, message: '该所有人已有出资明细，请使用停用', data: null });
     }
+    const plan = await prisma.financeSavingsPlan.findFirst({ where: { ownerId: id }, select: { id: true } });
+    if (plan) {
+      return res.status(400).json({ code: 400, message: '该所有人仍有存款计划，请先更改计划归属或使用停用', data: null });
+    }
     await prisma.financeOwner.delete({ where: { id } });
     res.json(success(null, '删除成功'));
   } catch (err) { next(err); }

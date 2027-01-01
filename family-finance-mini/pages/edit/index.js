@@ -1,4 +1,4 @@
-const { request, toast, confirm } = require('../../lib/api');
+const { request, isLoggedIn, toast, confirm } = require('../../lib/api');
 const { resources, money } = require('../../lib/resources');
 
 Page({
@@ -16,13 +16,19 @@ Page({
     this.setData({ error: '', ready: false });
     try {
       const sources = [...new Set(this.resource.fields.map(field => field.source).filter(source => typeof source === 'string'))];
-      const [record, lists] = await Promise.all([
+      const useDefaultOwner = !this.id && !this.prefilledSnapshot &&
+        ['snapshots', 'accounts'].includes(this.type) && isLoggedIn();
+      const [record, lists, session] = await Promise.all([
         this.id ? request('/' + this.type).then(rows => rows.find(row => row.id === this.id)) : {},
         Promise.all(sources.map(source => request('/' + source))),
+        useDefaultOwner ? request('/session').catch(() => null) : null,
       ]);
       if (!record) throw new Error('记录已删除');
       this.options = Object.fromEntries(sources.map((source, index) => [source, lists[index]]));
       this.values = { ...this.resource.defaults(), ...record };
+      if (session?.ownerId && this.options.owners.some(owner => owner.id === session.ownerId && owner.enabled)) {
+        this.values.ownerId = session.ownerId;
+      }
       if (this.prefilledSnapshot) {
         const account = this.options.accounts.find(item => item.id === this.prefilledSnapshot.accountId && item.enabled);
         const type = this.options['asset-types'].find(item => item.id === this.prefilledSnapshot.assetTypeId && item.enabled);

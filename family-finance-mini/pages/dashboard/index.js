@@ -50,6 +50,11 @@ Component({
     openTab(e) {
       this.triggerEvent('select', { name: e.currentTarget.dataset.name });
     },
+    openAnnualSavings() {
+      this.triggerEvent('select', {
+        name: 'savings', annualYear: this.data.year, onlyEnrolled: Boolean(this.data.summary?.annualGoal),
+      });
+    },
     async load(keepSummary = false) {
       const seq = this.seq = (this.seq || 0) + 1;
       this.setData({ loading: true, error: '', ...(keepSummary ? {} : { summary: null }) });
@@ -78,22 +83,26 @@ Component({
         this.ownerTrend = dashboard.ownerTrend?.owners || [];
         this.accountTrend = dashboard.accountTrend;
         const gold = dashboard.gold;
+        const annual = dashboard.savingsAnnualGoal;
+        const annualGoal = annual?.plans.length ? {
+          target: money(annual.targetAmount), increase: money(annual.increase),
+          remaining: money(annual.remainingAmount), percent: annual.completionRate,
+          width: Math.max(0, Math.min(100, Number(annual.completionRate) || 0)),
+          pendingCount: annual.pendingCount,
+          details: annual.plans.map(plan => ({ ...plan, progress: plan.pending || money(plan.increase) })),
+        } : null;
         this.setData({
           owners: choices, ownerIndex: Math.max(0, ownerIndex), sections,
           summary: {
             net: money(dashboard.netAssetAmount), assets: money(dashboard.assetAmount), debts: money(dashboard.debtAmount),
-            increase: (Number(dashboard.yearIncreaseAmount) >= 0 ? '+' : '') + money(dashboard.yearIncreaseAmount),
-            increasing: Number(dashboard.yearIncreaseAmount) >= 0,
+            latestSnapshotDate: dashboard.latestSnapshotDate || '',
             gold: gold?.count > 0 ? [
               { name: '总克重', value: gold.totalWeight + ' g' },
               { name: '总投入', value: money(gold.totalAmount) },
               { name: '均价', value: money(gold.avgPrice) + '/g' },
               { name: '笔数', value: gold.count },
             ] : [],
-            goal: money(dashboard.targetAmount),
-            remaining: money(dashboard.remainingAmount), progress: Number(dashboard.completionRate || 0).toFixed(1),
-            progressWidth: Math.max(0, Math.min(100, Number(dashboard.completionRate) || 0)),
-            latest: dashboard.latestSnapshotDate || '暂无',
+            annualGoal,
           },
         });
         this.renderTrends();

@@ -1,0 +1,10 @@
+{
+  "name": "parse-asset-snapshot",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "decimal.js": "^10.5.0",
+    "wx-server-sdk": "^4.0.3-beta.2"
+  }
+}

@@ -50,6 +50,12 @@ const resources = {
     defaults: () => ({ sort: 0, includeInTotal: true }),
     row: item => [item.name, [item.owner?.name, item.defaultAssetType?.name, categories[item.accountCategory]].filter(Boolean).join(' · ')],
   },
+  'savings-categories': {
+    title: '存款计划分类', toggle: true, noDelete: true,
+    fields: [name],
+    defaults: () => ({}),
+    row: item => [item.name, item.enabled ? '' : '已停用'],
+  },
   'asset-types': {
     title: '资产类型配置', toggle: true,
     fields: [name, field('code', '编码', 'text', true), choice('direction', '方向', { ASSET: '资产', DEBT: '负债' }, true),

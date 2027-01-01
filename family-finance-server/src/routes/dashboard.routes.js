@@ -14,7 +14,6 @@ async function getLatestPerAccountFilter(ownerFilter, targetYear) {
   };
   if (targetYear) {
     where.snapshotDate = {
-      gte: new Date(`${targetYear}-01-01`),
       lte: new Date(`${targetYear}-12-31`),
     };
   }
@@ -52,7 +51,7 @@ router.get('/dashboard', async (req, res, next) => {
     const startAmount = Number(yearGoalAgg._sum.startAmount || 0);
     const targetAmount = Number(yearGoalAgg._sum.targetAmount || 0);
 
-    // 2. 获取每个账户的最新快照（限当年）
+    // 2. 获取截至所选年末的各账户最新快照，尚未更新的账户沿用上次余额
     const { filter: latestPerAccount, latestSnapshotDate } = await getLatestPerAccountFilter(ownerFilter, targetYear);
     const latestSnapshotDateStr = latestSnapshotDate ? latestSnapshotDate.toISOString().split('T')[0] : null;
 

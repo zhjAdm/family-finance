@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "文字录入",
+  "usingComponents": {
+    "snapshot-entry": "/pages/savings/index"
+  }
+}

@@ -1,0 +1,1 @@
+<snapshot-entry id="snapshot-entry" snapshot-only="{{true}}" bindsnapshotsaved="afterSave" />

@@ -63,20 +63,40 @@ async function login() {
   wx.setStorageSync(storageKey, session);
 }
 
-function exportFile(name) {
+const snapshotCloudEnv = 'hogan-d4gvx1tg7fd1d310d';
+let snapshotCloudInitialized = false;
+
+async function requestCloudDrafts(text, month, scope, catalog) {
   const session = token();
-  if (!session) return toast('请登录家庭账本后导出');
-  wx.downloadFile({
-    url: base + '/export/' + name,
-    header: session ? { Authorization: 'Bearer ' + session } : {},
-    success(result) {
-      if (result.statusCode === 401) return handleUnauthorized(session);
-      if (result.statusCode !== 200) return toast('导出失败');
-      if (!wx.shareFileMessage) return toast('请更新微信后再导出');
-      wx.shareFileMessage({ filePath: result.tempFilePath, fileName: name });
-    },
-    fail: () => toast('导出失败'),
-  });
+  if (!session) throw Object.assign(new Error('请先登录家庭账本'), { statusCode: 401 });
+  let response;
+  try {
+    if (!wx.cloud?.callFunction) throw new Error('CloudBase unsupported');
+    if (!snapshotCloudInitialized) {
+      wx.cloud.init({ env: snapshotCloudEnv });
+      snapshotCloudInitialized = true;
+    }
+    response = await wx.cloud.callFunction({
+      name: 'parseAssetSnapshot', config: { env: snapshotCloudEnv },
+      data: { text, month, session, scope, ...(scope === 'monthly' ? { catalog } : {}) },
+    });
+  } catch {
+    throw Object.assign(new Error('微信云解析暂时不可用，可以重试或手动添加'), { statusCode: 503 });
+  }
+  const { result } = response;
+  if (result?.code === 0 && Array.isArray(result.data)) return result.data;
+  if (result?.code === 401) handleUnauthorized(session);
+  throw Object.assign(new Error(result?.message || '云开发模型返回了无效结果'), { statusCode: result?.code || 502 });
+}
+
+async function parseFinanceText(text, month, { scope, catalog, fallbackEnabled }) {
+  try {
+    return { rows: await requestCloudDrafts(text, month, scope, catalog), provider: 'cloud' };
+  } catch (error) {
+    if (!fallbackEnabled || !(error.statusCode >= 500)) throw error;
+    const rows = await request('/savings/parse', 'POST', { text, month }, 32000);
+    return { rows, provider: 'fallback' };
+  }
 }
 
 function toast(title) {
@@ -89,4 +109,4 @@ function confirm(content) {
   }));
 }
 
-module.exports = { request, isLoggedIn: () => Boolean(token()), login, logout, exportFile, toast, confirm };
+module.exports = { request, parseFinanceText, isLoggedIn: () => Boolean(token()), login, logout, toast, confirm };

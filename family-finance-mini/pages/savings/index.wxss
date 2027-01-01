@@ -1,5 +1,5 @@
 .top-actions { margin-top: 0; }
-.new-plan { margin-bottom: 12px; }
+.savings-filters { align-items: center; }
 .plan-heading { padding-top: 0; }
 .plan-heading .title, .row .title { margin-bottom: 0; }
 .plan-money { margin: 4px 0 10px; font-size: 23px; font-weight: 600; }

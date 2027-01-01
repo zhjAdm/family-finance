@@ -25,8 +25,7 @@
     <view class="card hero" data-name="snapshots" bindtap="openTab" role="button">
       <view class="net-asset-label">资产净值</view>
       <text class="amount">{{summary.net}}</text>
-      <view class="muted">年度新增</view>
-      <text class="net-asset-side {{summary.increasing ? 'up' : 'down'}}">{{summary.increase}}</text>
+      <view class="muted">{{summary.latestSnapshotDate ? '最新快照 ' + summary.latestSnapshotDate : '暂无资产快照'}}</view>
     </view>
     <view wx:if="{{summary.gold.length}}" class="card gold-card" data-name="golds" bindtap="openTab" role="button">
       <text class="title">攒金概览</text>
@@ -36,11 +35,19 @@
     </view>
     <view class="card"><text class="title">总资产</text><text class="metric-value">{{summary.assets}}</text></view>
     <view class="card"><text class="title">总负债</text><text class="metric-value">{{summary.debts}}</text></view>
-    <view class="card">
-      <text class="title">年度目标完成率</text>
-      <view class="bar"><view style="width: {{summary.progressWidth}}%;"></view></view>
-      <view class="row muted"><text>{{summary.progress}}%</text><text>最新快照：{{summary.latest}}</text></view>
-      <view class="row muted"><text>目标 {{summary.goal}}</text><text>剩余 {{summary.remaining}}</text></view>
+    <view wx:if="{{!isPersonal}}" class="card">
+      <view class="row">
+        <text class="title">家庭年度目标</text>
+        <button size="mini" class="link" bindtap="openAnnualSavings">{{summary.annualGoal ? '查看计划 ›' : '设置计划 ›'}}</button>
+      </view>
+      <block wx:if="{{summary.annualGoal}}">
+        <view class="bar"><view style="width: {{summary.annualGoal.width}}%;"></view></view>
+        <view class="row muted"><text>已核算净增 {{summary.annualGoal.increase}}</text><text>{{summary.annualGoal.percent}}%</text></view>
+        <view class="row muted"><text>目标 {{summary.annualGoal.target}}</text><text>还差 {{summary.annualGoal.remaining}}</text></view>
+        <view wx:if="{{summary.annualGoal.pendingCount}}" class="muted">{{summary.annualGoal.pendingCount}} 个计划待确认余额，以上为当前已核算进度。</view>
+        <view wx:for="{{summary.annualGoal.details}}" wx:key="planId" class="row muted"><text>{{item.name}}</text><text>{{item.progress}}</text></view>
+      </block>
+      <view wx:else class="muted">{{year}} 年暂无计入年度目标的存款计划</view>
     </view>
     <view class="card">
       <text class="title">分账户月度趋势</text>

@@ -50,13 +50,18 @@ async function fillMonthlyDrafts(db, rows, month, plans) {
     };
   });
   const snapshotCounts = new Map();
+  const unspecified = new Set();
+  const snapshotKey = row => [row.accountId, row.assetTypeId].join('/');
   for (const row of normalized) {
-    if (row.kind === 'SNAPSHOT') snapshotCounts.set(row.accountId, (snapshotCounts.get(row.accountId) || 0) + 1);
+    if (row.kind !== 'SNAPSHOT') continue;
+    if (!row.assetTypeId) unspecified.add(row.accountId);
+    const key = snapshotKey(row);
+    snapshotCounts.set(key, (snapshotCounts.get(key) || 0) + 1);
   }
   return Promise.all(normalized.map(async ({ movement, ...draft }) => {
     if (!movement) return draft;
-    if (snapshotCounts.get(draft.accountId) > 1) {
-      return { ...draft, note: '同一账户有多条变动，请核对并保留实际余额记录。' };
+    if (unspecified.has(draft.accountId) || snapshotCounts.get(snapshotKey(draft)) > 1) {
+      return { ...draft, note: '同一账户有重复或未分类的变动，请核对并填写该用途的实际余额。' };
     }
     let delta;
     try {

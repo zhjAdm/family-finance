@@ -3,11 +3,12 @@
     "pages/home/index",
     "pages/records/index",
     "pages/edit/index",
-    "pages/exports/index",
+    "pages/snapshot-text/index",
     "pages/family/index",
     "pages/monthly-model/index",
     "pages/login/index"
   ],
+  "lazyCodeLoading": "requiredComponents",
   "window": {
     "navigationBarTitleText": "家庭财务",
     "navigationBarBackgroundColor": "#f8f2ea",

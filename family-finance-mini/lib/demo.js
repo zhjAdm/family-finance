@@ -1,11 +1,11 @@
 const { today } = require('./resources');
 
-const storageKey = 'family-finance-local-demo-v1';
+const storageKey = 'family-finance-local-demo-v2';
 const sum = (rows, key) => rows.reduce((total, row) => total + Number(row[key] || 0), 0);
 const byId = (rows, id) => rows.find(row => row.id === id);
 
 function seed() {
-  const owners = ['攒', '慧', '金'].map((name, index) => ({ id: String(index + 1), name, enabled: true }));
+  const owners = ['示例家庭', '示例成员甲', '示例成员乙'].map((name, index) => ({ id: String(index + 1), name, enabled: true }));
   const types = [
     { id: '1', name: '现金', code: 'CASH', direction: 'ASSET', riskLevel: 'LOW' },
     { id: '2', name: '基金', code: 'FUND', direction: 'ASSET', riskLevel: 'HIGH' },

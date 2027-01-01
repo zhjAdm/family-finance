@@ -7,17 +7,37 @@ function formatTime(value) {
 }
 
 Page({
-  data: { ready: false, busy: false, error: '', configured: [], pending: [], members: [] },
+  data: {
+    ready: false, busy: false, error: '', configured: [], pending: [], members: [],
+    bindingSupported: false, hasEnabledOwners: false,
+  },
   onShow() { this.load(); },
   async load() {
     try {
-      const { configured, pending, members } = await request('/family/members');
+      const { configured, pending, members, owners } = await request('/family/members');
+      const bindingSupported = Array.isArray(owners);
+      const availableOwners = bindingSupported ? owners : [];
+      const assigned = new Set([...configured, ...members].map(member => member.ownerId).filter(Boolean));
+      const withOwnerChoices = member => {
+        const choices = [{ id: '', label: '未绑定' }, ...availableOwners.filter(owner =>
+          owner.id === member.ownerId || (owner.enabled && !assigned.has(owner.id)),
+        ).map(owner => ({
+          id: owner.id, label: (owner.displayName || owner.name) + (owner.enabled ? '' : '（已停用）'),
+        }))];
+        const index = Math.max(0, choices.findIndex(choice => choice.id === member.ownerId));
+        return {
+          ...member, ownerChoices: choices, ownerIndex: index, ownerLabel: choices[index].label,
+          canPickOwner: choices.length > 1,
+        };
+      };
       this.setData({
         ready: true,
         error: '',
-        configured,
+        bindingSupported,
+        hasEnabledOwners: availableOwners.some(owner => owner.enabled),
+        configured: configured.map(withOwnerChoices),
         pending: pending.map(item => ({ ...item, requestedAt: formatTime(item.joinedAt) })),
-        members,
+        members: members.map(withOwnerChoices),
       });
     } catch (error) {
       this.setData({ error: error.message });
@@ -33,6 +53,18 @@ Page({
     } finally {
       this.setData({ busy: false });
     }
+  },
+  pickOwner(e) {
+    if (!this.data.bindingSupported) return;
+    const { openid } = e.currentTarget.dataset;
+    const member = [...this.data.configured, ...this.data.members].find(item => item.openid === openid);
+    if (!member?.canPickOwner) return;
+    const choice = member.ownerChoices[Number(e.detail.value)];
+    if (!choice || (choice.id || null) === member.ownerId) return;
+    return this.perform(async () => {
+      await request('/family/members/owner-binding', 'PUT', { openid, ownerId: choice.id || null });
+      await this.load();
+    });
   },
   approve(e) {
     const id = e.currentTarget.dataset.id;

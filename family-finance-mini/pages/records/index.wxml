@@ -13,7 +13,11 @@
       <button wx:if="{{golds}}" size="mini" class="record-icon-button" bindtap="openConfig" disabled="{{busy}}" aria-label="攒金设置">
         <image src="/assets/icons/setting-button.svg" mode="aspectFit" />
       </button>
-      <button size="mini" class="primary" bindtap="edit">{{goals ? '新增目标' : ((snapshots || golds) ? '新增记录' : '新增')}}</button>
+      <view wx:if="{{snapshots}}" class="snapshot-entry-actions">
+        <button size="mini" class="snapshot-add-button" bindtap="openSnapshotText">文字录入</button>
+        <button size="mini" class="primary snapshot-add-button" bindtap="edit">新增记录</button>
+      </view>
+      <button wx:else size="mini" class="primary" bindtap="edit">{{goals ? '新增目标' : (golds ? '新增记录' : '新增')}}</button>
     </view>
   </view>
   <view class="card gold-card" wx:if="{{golds}}">
@@ -31,11 +35,11 @@
   <view class="error" wx:if="{{error}}">{{error}} <text bindtap="load">重试</text></view>
   <view class="card muted" wx:if="{{loading && !rows.length}}">正在加载</view>
   <view class="card muted" wx:elif="{{!error && !count}}">暂无记录</view>
-  <view class="card hero hero-green" wx:if="{{goals && rows.length}}">
-    <view class="muted">{{rows[0].title}}</view>
-    <view>年度目标</view>
-    <text class="amount">{{rows[0].amount}}</text>
-    <text class="muted">{{rows[0].detail}}</text>
+  <view class="card hero hero-green" wx:if="{{goalSummary}}">
+    <view class="muted">{{goalSummary.year}} 年</view>
+    <view>年度目标合计</view>
+    <text class="amount">{{goalSummary.targetAmount}}</text>
+    <text class="muted">年初金额合计 {{goalSummary.startAmount}}</text>
   </view>
   <view class="card {{snapshots ? 'snapshot-card' : ''}} {{item.debt ? 'debt' : ''}}" wx:for="{{rows}}" wx:key="id">
     <view class="record-main">
@@ -54,7 +58,7 @@
     <view class="actions record-actions">
       <button size="mini" class="link" data-id="{{item.id}}" bindtap="edit">编辑</button>
       <button wx:if="{{item.toggle}}" class="link" size="mini" data-id="{{item.id}}" data-enabled="{{item.enabled}}" bindtap="toggle" disabled="{{busy}}">{{item.enabled ? '停用' : '启用'}}</button>
-      <button size="mini" class="link danger" data-id="{{item.id}}" bindtap="remove" disabled="{{busy}}">删除</button>
+      <button wx:if="{{!item.noDelete}}" size="mini" class="link danger" data-id="{{item.id}}" bindtap="remove" disabled="{{busy}}">删除</button>
     </view>
   </view>
 </view>

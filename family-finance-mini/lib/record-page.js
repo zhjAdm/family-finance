@@ -1,12 +1,12 @@
 const { request, toast, confirm } = require('./api');
-const { resources, money } = require('./resources');
+const { resources, money, year } = require('./resources');
 
 const { parseAssetTypes } = require('./asset-csv');
 
 const pageSize = 30;
 module.exports = function recordPage(tabType) {
   return {
-    data: { withTabs: !!tabType, title: '', goals: false, rows: [], count: 0, loading: true, busy: false, error: '',
+    data: { withTabs: !!tabType, title: '', goals: false, goalSummary: null, rows: [], count: 0, loading: true, busy: false, error: '',
       snapshots: false, golds: false, assetTypes: false, goldSummary: [], configOpen: false, config: '',
       mode: 'true', snapshotModes: ['最新记录', '历史快照'], modeIndex: 0 },
     onLoad(options) {
@@ -42,13 +42,27 @@ module.exports = function recordPage(tabType) {
         this.rows = records.map(item => {
           const [title, detail, amount] = this.resource.row(item);
           return {
-            id: item.id, title, detail, amount: amount || '', toggle: !!this.resource.toggle, enabled: !!item.enabled,
+            id: item.id, title, detail, amount: amount || '', toggle: !!this.resource.toggle, enabled: !!item.enabled, noDelete: !!this.resource.noDelete,
             debt: item.assetType?.direction === 'DEBT',
             tags: snapshots ? [item.snapshotDate?.slice(0, 10), item.owner?.name, item.assetType?.name].filter(Boolean) : [],
           };
         });
+        let goalSummary = null;
+        if (this.data.goals && records.length) {
+          const currentYear = year();
+          const summaryYear = records.some(item => Number(item.year) === currentYear)
+            ? currentYear
+            : Math.max(...records.map(item => Number(item.year)));
+          const goals = records.filter(item => Number(item.year) === summaryYear);
+          goalSummary = {
+            year: summaryYear,
+            targetAmount: money(goals.reduce((sum, item) => sum + Number(item.targetAmount ?? 0), 0)),
+            startAmount: money(goals.reduce((sum, item) => sum + Number(item.startAmount ?? 0), 0)),
+          };
+        }
         const visibleCount = Math.max(pageSize, this.data.rows.length);
         this.setData({ rows: this.rows.slice(0, visibleCount), count: this.rows.length,
+          goalSummary,
           goldSummary: gold ? [
             { name: '持有重量', value: gold.totalWeight + ' 克' },
             { name: '累计成本', value: money(gold.totalAmount) },
@@ -69,6 +83,9 @@ module.exports = function recordPage(tabType) {
     edit(e) {
       const id = e.currentTarget.dataset.id || '';
       wx.navigateTo({ url: '/pages/edit/index?type=' + this.type + '&id=' + id });
+    },
+    openSnapshotText() {
+      if (this.data.snapshots) wx.navigateTo({ url: '/pages/snapshot-text/index' });
     },
     changeMode(e) {
       const modeIndex = Number(e.currentTarget.dataset.index);

@@ -2,6 +2,19 @@
 .record-header .page-title { margin-bottom: 12px; }
 .record-controls { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .record-controls button { margin: 0; }
+.snapshot-entry-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.record-controls .snapshot-add-button {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  line-height: 1;
+  white-space: nowrap;
+}
 .record-controls .record-icon-button {
   display: inline-flex;
   align-items: center;

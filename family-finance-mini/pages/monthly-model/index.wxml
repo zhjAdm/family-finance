@@ -2,9 +2,10 @@
   <view wx:if="{{error}}" class="error">{{error}}</view>
   <view wx:if="{{loaded}}" class="card">
     <view class="row">
-      <text class="title">月度更新智能解析</text>
+      <text class="title">备用模型</text>
       <text class="muted">{{enabled ? '已配置' : '待配置'}}</text>
     </view>
+    <view class="field muted">资产快照和月度更新优先用微信云开发。云端暂时不可用时，才调用这里的模型。</view>
     <view class="field">接口地址
       <input value="{{url}}" data-key="url" bindinput="input" maxlength="500"
         placeholder="https://服务地址/v1/chat/completions" disabled="{{busy}}" />

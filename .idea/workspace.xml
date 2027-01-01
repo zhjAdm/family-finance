@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="ca6da747-fa63-4ad1-9875-16443e0af02c" name="更改" comment="趋势图支持近6/12个月切换，分账">
+      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.prod.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.prod.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/app.json" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/app.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/lib/api.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/lib/api.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/lib/demo.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/lib/demo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/lib/navigation.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/lib/navigation.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/lib/record-page.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/lib/record-page.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/lib/resources.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/lib/resources.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/dashboard/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/dashboard/index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/dashboard/index.wxml" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/dashboard/index.wxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/dashboard/index.wxss" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/dashboard/index.wxss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/edit/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/edit/index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/exports/index.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/exports/index.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/exports/index.wxml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/exports/index.wxss" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/family/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/family/index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/family/index.wxml" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/family/index.wxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/home/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/home/index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/login/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/login/index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/records/index.wxml" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/records/index.wxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/records/index.wxss" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/records/index.wxss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/savings/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/savings/index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/savings/index.wxml" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/savings/index.wxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/savings/index.wxss" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/savings/index.wxss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/settings/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/settings/index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/pages/settings/index.wxml" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/pages/settings/index.wxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/family-finance-mini/project.config.json" beforeDir="false" afterPath="$PROJECT_DIR$/family-finance-mini/project.config.json" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ChangesViewManager">
+    <option name="groupingKeys">
+      <option value="directory" />
+      <option value="repository" />
+    </option>
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="58" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;zhjAdm&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/zhjAdm/family-finance.git&quot;,
+    &quot;accountId&quot;: &quot;77863260-38d7-489f-837d-9c95fd1753e7&quot;
+  }
+}</component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="customMavenHome" value="$PROJECT_DIR$/../../DevTools/maven/apache-maven-3.8.5" />
+        <option name="localRepository" value="$PROJECT_DIR$/../../DevTools/repository 2" />
+        <option name="mavenHomeTypeForPersistence" value="CUSTOM" />
+        <option name="userSettingsFile" value="$PROJECT_DIR$/../../DevTools/maven/apache-maven-3.8.5/conf/settings.xml" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 0,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3FD3NtQQHzk9EJTtQKACwV6QIVC" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHELLCHECK.PATH&quot;: &quot;我会在意&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/zhjadm/develop/WebStorm Workspace/family-finance&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;org.jetbrains.plugins.github.ui.GithubSettingsConfigurable&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Users/zhjadm/Applications/WebStorm.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-WS-261.25134.101" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="默认任务">
+      <changelist id="ca6da747-fa63-4ad1-9875-16443e0af02c" name="更改" comment="" />
+      <created>1781595775685</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1781595775685</updated>
+      <workItem from="1781595776904" duration="1609000" />
+      <workItem from="1781603532623" duration="5281000" />
+      <workItem from="1781665029520" duration="4349000" />
+      <workItem from="1781742647263" duration="17001000" />
+      <workItem from="1782026635974" duration="4871000" />
+      <workItem from="1782444498779" duration="1899000" />
+      <workItem from="1782548353953" duration="552000" />
+      <workItem from="1782889785922" duration="4096000" />
+      <workItem from="1782987473244" duration="84000" />
+      <workItem from="1782987585947" duration="16699000" />
+      <workItem from="1785721007564" duration="2984000" />
+      <workItem from="1785741100366" duration="1364000" />
+      <workItem from="1785908253355" duration="6509000" />
+    </task>
+    <task id="LOCAL-00001" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781595882849</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1781595882849</updated>
+    </task>
+    <task id="LOCAL-00002" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781603553005</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1781603553005</updated>
+    </task>
+    <task id="LOCAL-00003" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781603971002</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1781603971002</updated>
+    </task>
+    <task id="LOCAL-00004" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781604663501</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1781604663501</updated>
+    </task>
+    <task id="LOCAL-00005" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781613232789</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1781613232789</updated>
+    </task>
+    <task id="LOCAL-00006" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781613463536</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1781613463536</updated>
+    </task>
+    <task id="LOCAL-00007" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781613531909</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1781613531909</updated>
+    </task>
+    <task id="LOCAL-00008" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781613537178</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1781613537178</updated>
+    </task>
+    <task id="LOCAL-00009" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781615591358</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1781615591358</updated>
+    </task>
+    <task id="LOCAL-00010" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781615660705</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1781615660705</updated>
+    </task>
+    <task id="LOCAL-00011" summary="初始化">
+      <option name="closed" value="true" />
+      <created>1781623318743</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1781623318743</updated>
+    </task>
+    <task id="LOCAL-00012" summary="初始化`">
+      <option name="closed" value="true" />
+      <created>1781666141122</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1781666141122</updated>
+    </task>
+    <task id="LOCAL-00013" summary="增加攒金模块">
+      <option name="closed" value="true" />
+      <created>1781750555446</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1781750555446</updated>
+    </task>
+    <task id="LOCAL-00014" summary="增加攒金模块">
+      <option name="closed" value="true" />
+      <created>1781750678805</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1781750678805</updated>
+    </task>
+    <task id="LOCAL-00015" summary="自动构建打包">
+      <option name="closed" value="true" />
+      <created>1781760332759</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1781760332759</updated>
+    </task>
+    <task id="LOCAL-00016" summary="自动构建打包">
+      <option name="closed" value="true" />
+      <created>1781760340892</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1781760340892</updated>
+    </task>
+    <task id="LOCAL-00017" summary="自动构建打包">
+      <option name="closed" value="true" />
+      <created>1781762322537</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1781762322537</updated>
+    </task>
+    <task id="LOCAL-00018" summary="自动构建打包">
+      <option name="closed" value="true" />
+      <created>1781762873709</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1781762873709</updated>
+    </task>
+    <task id="LOCAL-00019" summary="自动构建打包">
+      <option name="closed" value="true" />
+      <created>1781763014700</created>
+      <option name="number" value="00019" />
+      <option name="presentableId" value="LOCAL-00019" />
+      <option name="project" value="LOCAL" />
+      <updated>1781763014700</updated>
+    </task>
+    <task id="LOCAL-00020" summary="自动构建打包">
+      <option name="closed" value="true" />
+      <created>1781785003381</created>
+      <option name="number" value="00020" />
+      <option name="presentableId" value="LOCAL-00020" />
+      <option name="project" value="LOCAL" />
+      <updated>1781785003381</updated>
+    </task>
+    <task id="LOCAL-00021" summary="数据看板 bug">
+      <option name="closed" value="true" />
+      <created>1781786602876</created>
+      <option name="number" value="00021" />
+      <option name="presentableId" value="LOCAL-00021" />
+      <option name="project" value="LOCAL" />
+      <updated>1781786602876</updated>
+    </task>
+    <task id="LOCAL-00022" summary="自动更新">
+      <option name="closed" value="true" />
+      <created>1781789095190</created>
+      <option name="number" value="00022" />
+      <option name="presentableId" value="LOCAL-00022" />
+      <option name="project" value="LOCAL" />
+      <updated>1781789095190</updated>
+    </task>
+    <task id="LOCAL-00023" summary="自动更新">
+      <option name="closed" value="true" />
+      <created>1781789246210</created>
+      <option name="number" value="00023" />
+      <option name="presentableId" value="LOCAL-00023" />
+      <option name="project" value="LOCAL" />
+      <updated>1781789246210</updated>
+    </task>
+    <task id="LOCAL-00024" summary="安全认证">
+      <option name="closed" value="true" />
+      <created>1781790842396</created>
+      <option name="number" value="00024" />
+      <option name="presentableId" value="LOCAL-00024" />
+      <option name="project" value="LOCAL" />
+      <updated>1781790842396</updated>
+    </task>
+    <task id="LOCAL-00025" summary="打包 判断是否更新版本">
+      <option name="closed" value="true" />
+      <created>1782287244254</created>
+      <option name="number" value="00025" />
+      <option name="presentableId" value="LOCAL-00025" />
+      <option name="project" value="LOCAL" />
+      <updated>1782287244254</updated>
+    </task>
+    <task id="LOCAL-00026" summary="更新版本测试">
+      <option name="closed" value="true" />
+      <created>1782287330649</created>
+      <option name="number" value="00026" />
+      <option name="presentableId" value="LOCAL-00026" />
+      <option name="project" value="LOCAL" />
+      <updated>1782287330649</updated>
+    </task>
+    <task id="LOCAL-00027" summary="更新版本">
+      <option name="closed" value="true" />
+      <created>1785721096388</created>
+      <option name="number" value="00027" />
+      <option name="presentableId" value="LOCAL-00027" />
+      <option name="project" value="LOCAL" />
+      <updated>1785721096388</updated>
+    </task>
+    <task id="LOCAL-00028" summary="更新版本">
+      <option name="closed" value="true" />
+      <created>1785741654205</created>
+      <option name="number" value="00028" />
+      <option name="presentableId" value="LOCAL-00028" />
+      <option name="project" value="LOCAL" />
+      <updated>1785741654205</updated>
+    </task>
+    <task id="LOCAL-00029" summary="更新版本">
+      <option name="closed" value="true" />
+      <created>1785741669076</created>
+      <option name="number" value="00029" />
+      <option name="presentableId" value="LOCAL-00029" />
+      <option name="project" value="LOCAL" />
+      <updated>1785741669076</updated>
+    </task>
+    <option name="localTasksCounter" value="30" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="">
+          <value>
+            <State />
+          </value>
+        </entry>
+        <entry key="MAIN">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="master" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="初始化" />
+    <MESSAGE value="初始化`" />
+    <MESSAGE value="增加攒金模块" />
+    <MESSAGE value="自动构建打包" />
+    <MESSAGE value="数据看板 bug" />
+    <MESSAGE value="自动更新" />
+    <MESSAGE value="安全认证" />
+    <MESSAGE value="打包 判断是否更新版本" />
+    <MESSAGE value="更新版本测试" />
+    <MESSAGE value="更新版本" />
+    <MESSAGE value="趋势图支持近6/12个月切换，分账" />
+    <option name="LAST_COMMIT_MESSAGE" value="趋势图支持近6/12个月切换，分账" />
+  </component>
+</project>

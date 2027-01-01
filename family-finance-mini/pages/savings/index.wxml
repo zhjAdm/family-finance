@@ -1,7 +1,7 @@
-<view class="screen with-tabs">
-  <text class="page-title">存款计划</text>
+<view class="screen {{snapshotOnly ? '' : 'with-tabs'}}">
+  <text class="page-title">{{snapshotOnly ? '资产快照' : '存款计划'}}</text>
   <view wx:if="{{!loggedIn}}" class="card">
-    <text class="title">登录后使用存款计划</text>
+    <text class="title">{{snapshotOnly ? '登录后录入资产快照' : '登录后使用存款计划'}}</text>
     <button class="primary" bindtap="login">微信登录</button>
   </view>
   <block wx:else>
@@ -13,17 +13,22 @@
       </block>
     </view>
     <block wx:if="{{loaded}}">
-      <view class="actions top-actions">
+      <view wx:if="{{!snapshotOnly}}" class="actions top-actions">
         <button class="{{mode === 'plans' ? 'primary' : ''}}" size="mini" data-mode="plans" bindtap="switchMode" disabled="{{!!busy || commitPending}}">我的计划</button>
         <button class="{{mode === 'monthly' ? 'primary' : ''}}" size="mini" data-mode="monthly" bindtap="switchMode" disabled="{{!!busy || commitPending}}">月度更新</button>
       </view>
 
-      <block wx:if="{{mode === 'plans'}}">
+      <block wx:if="{{!snapshotOnly && mode === 'plans'}}">
         <view wx:if="{{error}}" class="error">{{error}}</view>
-        <button wx:if="{{!newPlan}}" class="new-plan" bindtap="openPlan" disabled="{{!!busy}}">＋ 新建计划</button>
+        <view wx:if="{{!newPlan}}" class="actions savings-filters">
+          <button size="mini" bindtap="openPlan" disabled="{{!!busy}}">＋ 新建计划</button>
+          <picker class="selector" range="{{filterCategories}}" range-key="label" value="{{filterCategoryIndex}}" bindchange="filterByCategory">
+            <view>{{filterCategories[filterCategoryIndex].label || '所有分类'}} ›</view>
+          </picker>
+        </view>
         <view wx:else class="card">
-          <text class="title">{{switchingPlan ? '为「' + switchingPlan.name + '」绑定专用账户' : '新建计划'}}</text>
-          <block wx:if="{{!switchingPlan}}">
+          <text class="title">{{switchingPlan ? '为「' + switchingPlan.name + '」绑定专用账户' : editingPlan ? editingPlan.name + ' · 计划设置' : '新建计划'}}</text>
+          <block wx:if="{{!switchingPlan && !editingPlan}}">
             <view class="field">名称<input placeholder="例如旅行基金" maxlength="80" value="{{newPlan.name}}" data-key="name" bindinput="planInput" /></view>
             <view class="field">目标金额<input type="digit" placeholder="元" value="{{newPlan.targetAmount}}" data-key="targetAmount" bindinput="planInput" /></view>
             <view class="field">目标日期<picker mode="date" value="{{newPlan.targetDate}}" data-key="targetDate" bindchange="planInput"><view>{{newPlan.targetDate || '请选择日期'}} ›</view></picker></view>
@@ -44,7 +49,38 @@
                 <view>{{linkAssetTypes[linkAssetTypeIndex].label}} ›</view>
               </picker>
             </view>
-            <view class="muted">计划金额取该账户所选资产类型的最新快照余额。</view>
+            <view wx:if="{{newPlan.linkedAccountId && linkAssetTypes.length === 1}}" class="muted">暂无可用的资产类型，可在配置中新增。</view>
+            <view class="muted">同一账户可以按不同资产类型绑定。请分别登记各用途的余额。</view>
+          </block>
+          <block wx:if="{{!switchingPlan}}">
+            <view class="field">用途分类
+              <picker range="{{categoryChoices}}" range-key="label" value="{{categoryIndex}}" bindchange="pickCategory" disabled="{{!!busy}}">
+                <view>{{categoryChoices[categoryIndex].label}} ›</view>
+              </picker>
+              <navigator class="muted" url="/pages/records/index?type=savings-categories">管理分类 ›</navigator>
+            </view>
+            <view class="field">所有人（选填）
+              <picker range="{{ownerChoices}}" range-key="label" value="{{ownerIndex}}" bindchange="pickPlanOwner" disabled="{{!!busy}}">
+                <view>{{ownerChoices[ownerIndex].label}} ›</view>
+              </picker>
+            </view>
+            <view class="field">目标年份
+              <picker mode="date" fields="year" value="{{newPlan.annualGoal.year + '-01-01'}}" bindchange="pickAnnualYear" disabled="{{!!busy}}">
+                <view>{{newPlan.annualGoal.year}} 年 ›</view>
+              </picker>
+            </view>
+            <view class="row"><text>计入 {{newPlan.annualGoal.year}} 年年度目标</text>
+              <switch checked="{{newPlan.annualGoal.enabled}}" data-key="enabled" bindchange="annualInput" disabled="{{!!busy}}" />
+            </view>
+            <block wx:if="{{newPlan.annualGoal.enabled}}">
+              <view class="field">当年计划新增金额
+                <input type="digit" placeholder="元" maxlength="19" value="{{newPlan.annualGoal.targetAmount}}" data-key="targetAmount" bindinput="annualInput" disabled="{{!!busy}}" />
+              </view>
+              <view wx:if="{{editingPlan.linkedAccountId || newPlan.mode === 'linked'}}" class="row">
+                <text>没有年初快照时，按 ¥0 起算</text>
+                <switch checked="{{newPlan.annualGoal.zeroBaseline}}" data-key="zeroBaseline" bindchange="annualInput" disabled="{{!!busy}}" />
+              </view>
+            </block>
           </block>
           <view wx:if="{{linkReview}}" class="link-review">
             <text class="title">目标 ¥{{switchingPlan.targetAmount}}</text>
@@ -57,17 +93,23 @@
             <view class="muted">切换后保留手动明细供查看，原分配金额将释放。以后按快照计算进度。</view>
           </view>
           <view class="actions">
-            <button wx:if="{{!switchingPlan}}" class="primary" size="mini" bindtap="savePlan" loading="{{busy === 'plan'}}" disabled="{{!!busy}}">创建计划</button>
+            <button wx:if="{{!switchingPlan}}" class="primary" size="mini" bindtap="savePlan" loading="{{busy === 'plan'}}" disabled="{{!!busy}}">{{editingPlan ? '保存计划设置' : '创建计划'}}</button>
             <button wx:elif="{{linkReview}}" class="primary" size="mini" bindtap="confirmSwitch" loading="{{busy === 'link'}}" disabled="{{!!busy}}">确认切换</button>
             <button wx:else class="primary" size="mini" bindtap="previewSwitch" loading="{{busy === 'link-review'}}" disabled="{{!!busy}}">预览进度</button>
             <button size="mini" bindtap="closePlan" disabled="{{!!busy}}">取消</button>
           </view>
         </view>
-        <view wx:if="{{!plans.length && !newPlan}}" class="card muted">还没有存款计划</view>
-        <view wx:for="{{plans}}" wx:key="id" class="card">
+        <view wx:if="{{annualYear}}" class="row">
+          <text class="muted">{{annualYear}} 年度目标计划</text>
+          <button size="mini" class="link" bindtap="clearAnnualFilter">查看全部计划</button>
+        </view>
+        <view wx:if="{{!visiblePlans.length && !newPlan}}" class="card muted">{{plans.length ? '没有符合条件的计划' : '还没有存款计划'}}</view>
+        <view wx:for="{{visiblePlans}}" wx:key="id" class="card">
           <view class="row plan-heading">
             <text class="title">{{item.name}}</text><text class="muted">{{item.state}}</text>
           </view>
+          <view class="muted">{{item.categoryLabel}}{{item.ownerLabel ? ' · 所有人 ' + item.ownerLabel : ''}}</view>
+          <view class="muted" wx:for="{{item.annualGoals}}" wx:for-item="goal" wx:key="year" wx:if="{{!annualYear || goal.year === annualYear}}">{{goal.year}} 年度目标 · 新增 ¥{{goal.targetAmount}}</view>
           <view wx:if="{{item.saved !== null}}" class="plan-money">¥{{item.saved}} <text class="muted">/ ¥{{item.targetAmount}}</text></view>
           <view wx:else class="row muted">目标 ¥{{item.targetAmount}}</view>
           <view class="bar"><view style="width: {{item.rate}}%"></view></view>
@@ -83,6 +125,13 @@
           <block wx:if="{{!item.linkedAccountId || item.history.length}}">
             <button class="link" size="mini" data-id="{{item.id}}" bindtap="expand">{{expanded === item.id ? '收起明细' : item.linkedAccountId ? '查看历史分配' : '账户分布和明细'}}</button>
             <block wx:if="{{expanded === item.id}}">
+              <block wx:if="{{item.contributions.length}}">
+                <text class="title">净出资</text>
+                <view wx:for="{{item.contributions}}" wx:for-item="contribution" wx:key="key" class="row">
+                  <text>{{contribution.label}}</text><text>¥{{contribution.amount}}</text>
+                </view>
+                <text wx:if="{{item.balances.length}}" class="title">存放账户</text>
+              </block>
               <view wx:for="{{item.balances}}" wx:for-item="balance" wx:key="accountId" class="row">
                 <text>{{balance.label}}</text><text>¥{{balance.amount}}</text>
               </view>
@@ -90,9 +139,12 @@
               <view wx:for="{{item.history}}" wx:for-item="entry" wx:key="id" class="history">
                 <view class="row"><text>{{entry.label}} ¥{{entry.amount}}</text><text class="muted">{{entry.day}}</text></view>
                 <view class="muted">{{entry.account}}{{entry.destination ? ' → ' + entry.destination : ''}}</view>
+                <view wx:if="{{entry.contributorLabel}}" class="muted">{{entry.kind === 'WITHDRAW' ? '扣减出资' : '出资人'}} · {{entry.contributorLabel}}</view>
               </view>
             </block>
           </block>
+          <button wx:if="{{!newPlan}}" class="link" size="mini" data-id="{{item.id}}" bindtap="editPreferences" disabled="{{!!busy || commitPending}}">计划设置</button>
+          <button wx:if="{{!newPlan}}" class="link danger" size="mini" data-id="{{item.id}}" bindtap="deletePlan" disabled="{{!!busy || commitPending}}">删除计划</button>
         </view>
       </block>
 
@@ -102,25 +154,23 @@
             <text class="title">更新月份</text>
             <picker class="selector" mode="date" fields="month" value="{{month + '-01'}}" bindchange="changeMonth" disabled="{{!!busy || commitPending}}"><view>{{month}} ›</view></picker>
           </view>
-          <view class="muted">绑定专用账户的计划请录入账户余额快照。</view>
-          <block wx:if="{{modelEnabled}}">
-            <view class="field">
-              <textarea value="{{source}}" maxlength="2000" bindinput="sourceInput" disabled="{{!!busy || commitPending}}" placeholder="例如：5 日往招行的旅行基金存了 2000，月末招行余额 22000。" />
-            </view>
-            <view class="muted">智能解析会将输入内容、账户和计划名称发送给已配置的模型服务。</view>
-            <button class="parse-button" bindtap="parse" loading="{{busy === 'parse'}}" disabled="{{!!busy || commitPending}}">解析成草稿</button>
-          </block>
-          <view wx:else class="muted">智能解析尚未配置，可手动添加本月变动。</view>
+          <view wx:if="{{!snapshotOnly}}" class="muted">绑定专用账户的计划请录入账户余额快照。</view>
+          <view class="field">
+            <textarea value="{{source}}" maxlength="2000" bindinput="sourceInput" disabled="{{!!busy || commitPending}}" placeholder="{{snapshotOnly ? '例如：31 日，招行余额 22000 元，工行余额 8000 元。' : '例如：5 日往招行的旅行基金存了 2000，月末招行余额 22000。'}}" />
+          </view>
+          <view class="muted">{{snapshotOnly ? '解析会发送输入文字、账户和资产类型。' : '解析会发送输入文字、计划、账户和出资人名称。'}}确认后保存到家庭账本。</view>
+          <view wx:if="{{parseProvider === 'fallback'}}" class="warning">微信云解析暂不可用，本次使用了备用模型。</view>
+          <button class="parse-button" bindtap="parse" loading="{{busy === 'parse'}}" disabled="{{!!busy || commitPending}}">解析成草稿</button>
         </view>
 
-        <view wx:for="{{rows}}" wx:key="index" class="card">
+        <view wx:for="{{rows}}" wx:key="draftId" class="card">
           <view class="row">
             <text class="title">第 {{index + 1}} 条</text>
             <button size="mini" class="link danger" data-index="{{index}}" bindtap="removeRow" disabled="{{!!busy || commitPending}}">移除</button>
           </view>
           <view wx:if="{{item.note}}" class="muted source-note">{{item.note}}</view>
           <view wx:if="{{item.calculationNote}}" class="warning">{{item.calculationNote}}</view>
-          <view class="field">记录类型
+          <view wx:if="{{!snapshotOnly}}" class="field">记录类型
             <picker range="{{kinds}}" value="{{item.kindIndex}}" range-key="label" data-index="{{index}}" data-key="kind" data-options="kinds" bindchange="updateRow" disabled="{{!!busy || commitPending}}"><view>{{item.kindLabel}} ›</view></picker>
           </view>
           <view wx:if="{{item.kind && item.kind !== 'SNAPSHOT'}}" class="field">存款计划
@@ -141,6 +191,12 @@
           <view class="field">记账日期
             <picker mode="date" value="{{item.date || month + '-01'}}" data-index="{{index}}" data-key="date" bindchange="updateRow" disabled="{{!!busy || commitPending}}"><view>{{item.date || '请选择日期'}}{{item.defaultedDate ? '（默认月末）' : ''}} ›</view></picker>
             <button class="link" size="mini" data-index="{{index}}" data-key="date" data-end="{{true}}" bindtap="updateRow" disabled="{{!!busy || commitPending}}">使用月末日期</button>
+          </view>
+          <view wx:if="{{!snapshotOnly && (item.kind === 'DEPOSIT' || item.kind === 'WITHDRAW')}}" class="field">
+            {{item.kind === 'WITHDRAW' ? '扣减谁的出资（必填）' : '出资人（必填）'}}
+            <picker range="{{contributors}}" value="{{item.contributorIndex}}" range-key="label" data-index="{{index}}" data-key="contributorId" data-options="contributors" bindchange="updateRow" disabled="{{!!busy || commitPending}}">
+              <view>{{contributors[item.contributorIndex].label}} ›</view>
+            </picker>
           </view>
         </view>
 

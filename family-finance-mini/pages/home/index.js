@@ -13,13 +13,15 @@ Page({
     else this.mountTab(selected);
   },
   selectTab(e) {
-    const { name } = e.detail;
+    const { name, annualYear, onlyEnrolled } = e.detail;
     if (name === this.data.selected || !tabs.some(tab => tab.name === name)) return;
-    this.mountTab(name);
+    this.mountTab(name, annualYear, onlyEnrolled);
   },
-  mountTab(name) {
+  mountTab(name, annualYear, onlyEnrolled) {
     this.setData({ selected: name, ['mounted.' + name]: true }, () => {
-      if (name === this.data.selected) this.refresh(name);
+      if (name !== this.data.selected) return;
+      if (name === 'savings' && annualYear !== undefined) this.selectComponent('#tab-savings')?.showAnnualPlans(annualYear, onlyEnrolled);
+      this.refresh(name);
     });
   },
   refresh(name) {

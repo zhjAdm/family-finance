@@ -13,6 +13,14 @@ const { bindingData, latestSnapshot, progress, snapshotAmount, reviewSwitch } = 
 
 const router = Router();
 
+async function savingsPlanOwnerId(db, value, currentId) {
+  if (value === '' || value == null) return null;
+  const ownerId = id(value, '计划所有人');
+  const owner = await db.financeOwner.findUnique({ where: { id: ownerId }, select: { enabled: true } });
+  if (!owner || (!owner.enabled && ownerId !== currentId)) fail('请选择已启用的计划所有人');
+  return ownerId;
+}
+
 router.get('/savings', async (req, res, next) => {
   try {
     const [options, entries, categories, annualGoals, currentContributorId] = await Promise.all([
@@ -62,16 +70,18 @@ router.post('/savings/plans', async (req, res, next) => {
     if (!['manual', 'linked'].includes(mode)) fail('请选择计划进度方式');
     const data = { name: name.trim(), targetAmount: amount(targetAmount), targetDate: date(targetDate) };
     const plan = await prisma.$transaction(async db => {
-      const categoryId = await savingsCategoryId(db, req.body.categoryId);
+      const [categoryId, ownerId] = await Promise.all([
+        savingsCategoryId(db, req.body.categoryId), savingsPlanOwnerId(db, req.body.ownerId),
+      ]);
       const binding = mode === 'linked' ? await bindingData(db, { linkedAccountId, linkedAssetTypeId }) : {};
-      const created = await db.financeSavingsPlan.create({ data: { ...data, ...binding, categoryId } });
+      const created = await db.financeSavingsPlan.create({ data: { ...data, ...binding, categoryId, ownerId } });
       await changeAnnualGoals(db, created, req.body);
       return created;
     }, { isolationLevel: 'Serializable' });
     res.status(201).json(success(plan));
   } catch (error) {
     if (error.code === 'P2002') {
-      const message = error.meta?.target?.includes('linked_account_id') ? '该账户已绑定存款计划' : '已有同名存款计划';
+      const message = error.meta?.target?.includes('linked_account_id') ? '该账户的这一资产类型已绑定其他计划' : '已有同名存款计划';
       return next(Object.assign(new Error(message), { statusCode: 409 }));
     }
     if (error.code === 'P2034') {
@@ -87,10 +97,10 @@ router.put('/savings/plans/:id/preferences', async (req, res, next) => {
     await prisma.$transaction(async db => {
       const plan = await db.financeSavingsPlan.findUnique({ where: { id: planId } });
       if (!plan) fail('存款计划不存在', 404);
-      if (req.body.categoryId !== undefined) {
-        const categoryId = await savingsCategoryId(db, req.body.categoryId, plan.categoryId);
-        await db.financeSavingsPlan.update({ where: { id: planId }, data: { categoryId } });
-      }
+      const data = {};
+      if (req.body.categoryId !== undefined) data.categoryId = await savingsCategoryId(db, req.body.categoryId, plan.categoryId);
+      if (req.body.ownerId !== undefined) data.ownerId = await savingsPlanOwnerId(db, req.body.ownerId, plan.ownerId);
+      if (Object.keys(data).length) await db.financeSavingsPlan.update({ where: { id: planId }, data });
       await changeAnnualGoals(db, plan, req.body);
     }, { isolationLevel: 'Serializable' });
     res.json(success(null, '计划设置已保存'));

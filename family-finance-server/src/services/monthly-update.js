@@ -191,6 +191,7 @@ async function prepare(db, input, month) {
     validateBalances([...history, ...entries], planMap, accountMap);
   }
 
+  await appendSharedSnapshotWarnings(db, plans, snapshots, accountMap, warnings);
   await appendAllocationWarnings(db, affected, entries, snapshots, accountMap, warnings);
   return { entries, snapshots, warnings, signature: digest({ entries, snapshots, warnings }) };
 }
@@ -217,6 +218,39 @@ function validateBalances(entries, plans, accounts) {
       fail(plans.get(BigInt(planId)).name + '在' + accounts.get(BigInt(accountId)).name + '截至 ' + dateText + ' 的计划金额不足');
     }
     running.set(bucket, total);
+  }
+}
+
+async function appendSharedSnapshotWarnings(db, plans, snapshots, accounts, warnings) {
+  const bindings = new Map();
+  for (const plan of plans) {
+    if (!plan.linkedAccountId) continue;
+    if (!bindings.has(plan.linkedAccountId)) bindings.set(plan.linkedAccountId, []);
+    bindings.get(plan.linkedAccountId).push(plan);
+  }
+  const byAccountDate = new Map();
+  for (const { data } of snapshots) {
+    if ((bindings.get(data.accountId)?.length || 0) < 2) continue;
+    const key = [data.accountId, day(data.snapshotDate)].join('/');
+    if (!byAccountDate.has(key)) byAccountDate.set(key, []);
+    byAccountDate.get(key).push(data);
+  }
+  for (const group of byAccountDate.values()) {
+    const { accountId, snapshotDate } = group[0];
+    const existing = await db.financeAssetSnapshot.findMany({
+      where: { accountId, snapshotDate }, select: { assetTypeId: true },
+    });
+    const present = new Set([...existing, ...group].map(row => row.assetTypeId));
+    const plansForAccount = bindings.get(accountId);
+    const missing = plansForAccount.filter(plan => !present.has(plan.linkedAssetTypeId));
+    const label = accounts.get(accountId).name + ' · ' + day(snapshotDate);
+    if (missing.length) {
+      warnings.push(label + ' 缺少「' + missing.map(plan => plan.name).join('、') +
+        '」的同日余额。建议录齐各分项，账户总览按最新日期汇总。');
+    }
+    if (present.size > plansForAccount.length - missing.length) {
+      warnings.push(label + ' 还有未绑定的资产类型，请核对是否与各分项余额重叠。');
+    }
   }
 }
 

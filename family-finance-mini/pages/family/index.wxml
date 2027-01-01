@@ -16,12 +16,27 @@
     </view>
     <view class="card">
       <text class="title">已加入成员</text>
+      <view wx:if="{{!bindingSupported}}" class="muted">当前后端还不支持身份绑定，请更新后端。</view>
+      <navigator wx:elif="{{!hasEnabledOwners}}" class="muted" url="/pages/records/index?type=owners">暂无启用的所有人，前往所有人配置 ›</navigator>
+      <view wx:else class="muted">绑定账本里的所有人后，录入时会自动带出该身份。</view>
       <view class="row" wx:for="{{configured}}" wx:key="openid">
-        <text class="member-openid" selectable="{{true}}">{{item.openid}}</text>
-        <text class="muted">{{item.owner ? '你' : '部署配置'}}</text>
+        <view class="member-info">
+          <text class="member-openid" selectable="{{true}}">{{item.openid}}</text>
+          <text class="muted">{{item.owner ? '你' : '部署配置'}}</text>
+          <picker wx:if="{{bindingSupported && item.canPickOwner}}" class="selector" range="{{item.ownerChoices}}" range-key="label" value="{{item.ownerIndex}}" data-openid="{{item.openid}}" bindchange="pickOwner" disabled="{{busy}}">
+            <view>绑定所有人 · {{item.ownerLabel}} ›</view>
+          </picker>
+          <text wx:elif="{{bindingSupported && hasEnabledOwners}}" class="muted">可用的所有人均已绑定</text>
+        </view>
       </view>
       <view class="row" wx:for="{{members}}" wx:key="id">
-        <text class="member-openid" selectable="{{true}}">{{item.openid}}</text>
+        <view class="member-info">
+          <text class="member-openid" selectable="{{true}}">{{item.openid}}</text>
+          <picker wx:if="{{bindingSupported && item.canPickOwner}}" class="selector" range="{{item.ownerChoices}}" range-key="label" value="{{item.ownerIndex}}" data-openid="{{item.openid}}" bindchange="pickOwner" disabled="{{busy}}">
+            <view>绑定所有人 · {{item.ownerLabel}} ›</view>
+          </picker>
+          <text wx:elif="{{bindingSupported && hasEnabledOwners}}" class="muted">可用的所有人均已绑定</text>
+        </view>
         <button size="mini" class="link danger" data-id="{{item.id}}" bindtap="removeMember" disabled="{{busy}}">移除</button>
       </view>
     </view>
